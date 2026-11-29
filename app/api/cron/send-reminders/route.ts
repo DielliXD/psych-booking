@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { sendEmail } from "@/lib/mailer";
@@ -6,9 +7,23 @@ import { buildReminderEmail } from "@/lib/email";
 // Called on a schedule (e.g. Vercel Cron, once an hour) to send a reminder
 // email to anyone whose confirmed session is ~24 hours away. Protected by
 // a shared secret so randoms on the internet can't trigger it or spam it.
+// True only if the request carries exactly "Bearer <CRON_SECRET>".
+// A missing or short secret refuses everything: before, an unset secret
+// turned the check into `=== "Bearer undefined"`, which anyone could send.
+function isCronRequest(req: NextRequest): boolean {
+  const secret = process.env.CRON_SECRET ?? "";
+  if (secret.length < 16) {
+    console.error("CRON_SECRET is missing or too short — reminders are disabled until it is set.");
+    return false;
+  }
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  const expected = Buffer.from(`Bearer ${secret}`);
+  // Constant-time compare, so response timing doesn't reveal the secret.
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 export async function GET(req: NextRequest) {
-  const authHeader = req.headers.get("authorization");
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronRequest(req)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
