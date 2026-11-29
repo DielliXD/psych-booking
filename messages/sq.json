@@ -158,6 +158,8 @@
     "summary": "Përmbledhje",
     "slotTaken": "Ky orar sapo u rezervua nga dikush tjetër — të lutem zgjidh një tjetër.",
     "submitError": "Diçka shkoi keq gjatë rezervimit. Të lutem provo përsëri.",
+    "tooMany": "Janë bërë shumë rezervime për një kohë të shkurtër. Provo përsëri më vonë, ose na shkruaj te faqja e kontaktit.",
+    "tooManyUpcoming": "Me këtë email ke tashmë 3 seanca të ardhshme. Për të rezervuar një tjetër, prit derisa të kalojë njëra prej tyre ose anuloje, ose na shkruaj te faqja e kontaktit.",
     "loginLinkSent": "Të kemi dërguar edhe një lidhje për t’i parë seancat e tua në çdo kohë.",
     "status": {
       "pending": "Në pritje",

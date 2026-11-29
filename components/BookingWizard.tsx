@@ -164,6 +164,10 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
         loadDays();
         goTo(1);
         setError(t("slotTaken"));
+      } else if (err instanceof Error && err.message === "TOO_MANY") {
+        setError(t("tooMany"));
+      } else if (err instanceof Error && err.message === "TOO_MANY_UPCOMING") {
+        setError(t("tooManyUpcoming"));
       } else {
         setError(t("submitError"));
       }

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
   }
 
   // 5 messages per hour per IP
-  if (!rateLimit(`contact:${clientIp(req.headers)}`, 5, 60 * 60 * 1000)) {
+  if (!(await rateLimit(`contact:${clientIp(req.headers)}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many messages" }, { status: 429 });
   }
 

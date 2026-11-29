@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
     // Limit per IP and per email address, so the form can't be used to spam someone's inbox.
     const ip = clientIp(req.headers);
-    if (!rateLimit(`login-ip:${ip}`, 10, 60 * 60 * 1000) || !rateLimit(`login-email:${email}`, 3, 15 * 60 * 1000)) {
+    if (!(await rateLimit(`login-ip:${ip}`, 10, 60 * 60 * 1000)) || !(await rateLimit(`login-email:${email}`, 3, 15 * 60 * 1000))) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
     }
 

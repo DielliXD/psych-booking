@@ -4,8 +4,17 @@ import { isSlotAvailable } from "@/lib/availability";
 import { sendBookingConfirmation } from "@/lib/notifications";
 import { clinicTimeToUtc, DATE_RE, TIME_RE } from "@/lib/timezone";
 import { EMAIL_RE, normalizeEmail } from "@/lib/patientAuth";
+import { clientIp, rateLimit } from "@/lib/rateLimit";
 
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
+
+// Anti-abuse limits. Without them a bot could book every open slot (blocking
+// real clients) and send confirmation emails to any address. Generous enough
+// that a real person — even one booking for a partner too — never meets them.
+const HOUR = 60 * 60 * 1000;
+const MAX_PER_IP_PER_HOUR = 5;
+const MAX_PER_EMAIL_PER_DAY = 3;
+const MAX_UPCOMING_PER_PATIENT = 3; // future, not cancelled — "tooManyUpcoming" in messages/*.json says 3
 
 export async function POST(req: NextRequest) {
   try {
@@ -33,6 +42,17 @@ export async function POST(req: NextRequest) {
     if (!DATE_RE.test(date) || !TIME_RE.test(time)) {
       return NextResponse.json({ error: "Invalid date or time" }, { status: 400 });
     }
+    if (phone && phone.length > 40) {
+      return NextResponse.json({ error: "Invalid details" }, { status: 400 });
+    }
+
+    // Counted only for well-formed requests, so a typo never uses up a try.
+    if (
+      !(await rateLimit(`booking-ip:${clientIp(req.headers)}`, MAX_PER_IP_PER_HOUR, HOUR)) ||
+      !(await rateLimit(`booking-email:${email}`, MAX_PER_EMAIL_PER_DAY, 24 * HOUR))
+    ) {
+      return NextResponse.json({ error: "TOO_MANY" }, { status: 429 });
+    }
 
     // Never trust the browser: the slot must really be open in her schedule.
     if (!(await isSlotAvailable(date, time))) {
@@ -45,6 +65,20 @@ export async function POST(req: NextRequest) {
     if (findError) throw findError;
 
     let patientId = existingPatient?.id;
+
+    // One email can't hold more than a few future sessions at once.
+    if (patientId) {
+      const { count, error: countError } = await supabaseAdmin
+        .from("bookings")
+        .select("id", { count: "exact", head: true })
+        .eq("patient_id", patientId)
+        .neq("status", "cancelled")
+        .gt("scheduled_at", new Date().toISOString());
+      if (countError) throw countError;
+      if ((count ?? 0) >= MAX_UPCOMING_PER_PATIENT) {
+        return NextResponse.json({ error: "TOO_MANY_UPCOMING" }, { status: 409 });
+      }
+    }
 
     if (!patientId) {
       const { data: newPatient, error: patientError } = await supabaseAdmin

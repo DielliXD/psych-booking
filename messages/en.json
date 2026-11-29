@@ -158,6 +158,8 @@
     "summary": "Summary",
     "slotTaken": "That time was just booked by someone else — please pick another.",
     "submitError": "Something went wrong submitting your booking. Please try again.",
+    "tooMany": "Too many bookings were made in a short time. Please try again later, or write to us on the contact page.",
+    "tooManyUpcoming": "You already have 3 upcoming sessions with this email. To book another, wait until one has passed or cancel one, or write to us on the contact page.",
     "loginLinkSent": "We've also sent you a link to view your sessions anytime.",
     "status": {
       "pending": "Pending",

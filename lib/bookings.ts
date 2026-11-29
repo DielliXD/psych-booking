@@ -25,7 +25,7 @@ export async function createBooking(input: CreateBookingInput) {
   const json = await res.json();
 
   if (!res.ok) {
-    if (json.error === "SLOT_TAKEN") throw new Error("SLOT_TAKEN");
+    if (["SLOT_TAKEN", "TOO_MANY", "TOO_MANY_UPCOMING"].includes(json.error)) throw new Error(json.error);
     throw new Error(json.error || "Failed to create booking");
   }
 
