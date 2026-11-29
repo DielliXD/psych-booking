@@ -147,16 +147,10 @@ alter table messages enable row level security;
 -- routes using the service role key (verified via their booking's
 -- cancel_token), never direct client-side reads with the anon key.
 
--- Availability: public can read (needed for the booking calendar),
--- only the authenticated admin can write.
-create policy "public can read availability rules" on availability_rules for select using (true);
+-- Availability and her profile: admin only. No public (anon) reads at all —
+-- the profile holds her Zoom link and notification email, exceptions hold
+-- private reasons. The website reads open times and prices on the server
+-- with the service role (lib/availability.ts, lib/prices.ts).
 create policy "admin can manage availability rules" on availability_rules for all to authenticated using (public.is_admin()) with check (public.is_admin());
-
-create policy "public can read availability exceptions" on availability_exceptions for select using (true);
 create policy "admin can manage availability exceptions" on availability_exceptions for all to authenticated using (public.is_admin()) with check (public.is_admin());
-
--- Admin can view and edit her own profile (name, bio, pricing, meeting link).
 create policy "admin can manage psychologist profile" on psychologists for all to authenticated using (public.is_admin()) with check (public.is_admin());
--- Public can read her profile — needed so Services/About pages can display
--- her real bio, pricing, and cancellation policy instead of static text.
-create policy "public can read psychologist profile" on psychologists for select using (true);
