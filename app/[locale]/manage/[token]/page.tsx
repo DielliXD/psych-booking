@@ -418,6 +418,7 @@ function MessageThread({ token }: { token: string }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
   const loadMessages = useCallback(async () => {
     const res = await fetch(`/api/bookings/manage/${token}/messages`);
@@ -439,14 +440,25 @@ function MessageThread({ token }: { token: string }) {
     e?.preventDefault();
     if (!draft.trim() || sending) return;
     setSending(true);
-    await fetch(`/api/bookings/manage/${token}/messages`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ content: draft }),
-    }).catch(() => undefined);
-    setDraft("");
-    setSending(false);
-    loadMessages();
+    setSendError(null);
+    try {
+      const res = await fetch(`/api/bookings/manage/${token}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: draft }),
+      });
+      if (res.ok) {
+        setDraft(""); // only clear what was really sent — a failed message stays in the box
+        loadMessages();
+      } else {
+        const json = await res.json().catch(() => ({}));
+        setSendError(json.error === "TOO_MANY" ? t("messageTooMany") : json.error === "CLOSED" ? t("messageClosed") : t("messageError"));
+      }
+    } catch {
+      setSendError(t("messageError"));
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -476,6 +488,9 @@ function MessageThread({ token }: { token: string }) {
           id="msg-draft"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          maxLength={2000}
+          aria-invalid={!!sendError}
+          aria-describedby={sendError ? "msg-error" : undefined}
           placeholder={t("messagePlaceholder")}
           className="min-h-[48px] min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-base outline-none focus:border-pine focus:ring-2 focus:ring-pine/15 dark:border-mist/15 dark:bg-mist/[0.04] dark:focus:border-apricot"
         />
@@ -488,6 +503,11 @@ function MessageThread({ token }: { token: string }) {
           <Send size={18} aria-hidden="true" />
         </button>
       </form>
+      {sendError && (
+        <p id="msg-error" role="alert" className="mt-3 text-[0.95rem] text-clay dark:text-apricot">
+          {sendError}
+        </p>
+      )}
     </section>
   );
 }
