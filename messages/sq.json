@@ -358,7 +358,10 @@
     "sending": "Po dërgohet…",
     "send": "Dërgo lidhjen e hyrjes",
     "noBooking": "Ende nuk ke rezervuar?",
-    "bookLink": "Rezervo një seancë"
+    "bookLink": "Rezervo një seancë",
+    "confirmTitle": "Hyr te seancat e tua",
+    "confirmBody": "Kliko butonin për të hyrë. Pastaj mbetesh i/e kyçur në këtë pajisje për 30 ditë.",
+    "confirmButton": "Hyr tani"
   },
   "meta": {
     "brand": "Shprehu",

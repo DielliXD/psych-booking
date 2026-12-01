@@ -2,12 +2,27 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { SESSION_COOKIE, SESSION_TTL_MS, UUID_RE } from "@/lib/patientAuth";
 
-// GET /api/auth/patient/verify?token=...  (the link in the login email)
-// Consumes the single-use login token and starts a 30-day session.
+const loc = (value: unknown) => (value === "en" ? "en" : "sq");
+// 303 so the browser follows a POST with a plain GET.
+const redirect = (req: NextRequest, path: string) => NextResponse.redirect(new URL(path, req.url), 303);
+
+// GET /api/auth/patient/verify?token=...  — older login emails linked here.
+// It no longer signs in (an email scanner opening the link would burn the
+// token); it only sends the visitor to the confirm page with the button.
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token") ?? "";
-  const locale = req.nextUrl.searchParams.get("locale") === "en" ? "en" : "sq";
-  const fail = () => NextResponse.redirect(new URL(`/${locale}/login?error=expired`, req.url));
+  const locale = loc(req.nextUrl.searchParams.get("locale"));
+  if (!UUID_RE.test(token)) return redirect(req, `/${locale}/login?error=expired`);
+  return redirect(req, `/${locale}/login/confirm?token=${token}`);
+}
+
+// POST /api/auth/patient/verify  (form from /[locale]/login/confirm)
+// Consumes the single-use login token and starts a 30-day session.
+export async function POST(req: NextRequest) {
+  const form = await req.formData().catch(() => null);
+  const token = String(form?.get("token") ?? "");
+  const locale = loc(form?.get("locale"));
+  const fail = () => redirect(req, `/${locale}/login?error=expired`);
 
   if (!UUID_RE.test(token)) return fail();
 
@@ -37,7 +52,7 @@ export async function GET(req: NextRequest) {
     return fail();
   }
 
-  const response = NextResponse.redirect(new URL(`/${locale}/dashboard`, req.url));
+  const response = redirect(req, `/${locale}/dashboard`);
   response.cookies.set(SESSION_COOKIE, session.id, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

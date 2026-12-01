@@ -358,7 +358,10 @@
     "sending": "Sending…",
     "send": "Send sign-in link",
     "noBooking": "Haven't booked yet?",
-    "bookLink": "Book a session"
+    "bookLink": "Book a session",
+    "confirmTitle": "Sign in to your sessions",
+    "confirmBody": "Press the button to sign in. You'll then stay signed in on this device for 30 days.",
+    "confirmButton": "Sign in now"
   },
   "meta": {
     "brand": "Tell Me",

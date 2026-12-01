@@ -67,7 +67,8 @@ export async function POST(req: NextRequest) {
       .lt("expires_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
-    const loginUrl = `${siteUrl}/api/auth/patient/verify?token=${token.id}&locale=${loc}`;
+    // Opens a confirm page; the patient's click there signs in (see login/confirm/page.tsx).
+    const loginUrl = `${siteUrl}/${loc}/login/confirm?token=${token.id}`;
     const t = copy[loc];
 
     const html = `
