@@ -36,6 +36,7 @@ export default function ManageBookingPage() {
   const [booking, setBooking] = useState<BookingDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [mode, setMode] = useState<"view" | "confirmCancel" | "reschedule">("view");
   const [cancelling, setCancelling] = useState(false);
   const [cancelled, setCancelled] = useState(false);
@@ -48,7 +49,12 @@ export default function ManageBookingPage() {
     fetch(`/api/bookings/manage/${token}`)
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((json) => alive && setBooking(json.booking))
-      .catch(() => alive && setNotFound(true))
+      .catch((status) => {
+        if (!alive) return;
+        // 410 = the link is older than allowed (lib/manageLink.ts)
+        if (status === 410) setExpired(true);
+        else setNotFound(true);
+      })
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
@@ -75,6 +81,19 @@ export default function ManageBookingPage() {
         <div className="mb-8 h-10 w-56 animate-pulse rounded-full bg-line/70 dark:bg-mist/10" />
         <div className="h-52 animate-pulse rounded-[1.75rem] bg-white dark:bg-mist/[0.06]" />
       </div>
+    );
+  }
+
+  if (expired) {
+    return (
+      <Centered>
+        <IconBadge tone="muted">
+          <CalendarClock size={26} aria-hidden="true" />
+        </IconBadge>
+        <h1 className="mb-3 text-display-md font-semibold">{t("expiredTitle")}</h1>
+        <p className="mb-8 text-lg leading-relaxed text-stone dark:text-haze">{t("expiredBody")}</p>
+        <PillLink href={`/${locale}/login`}>{t("expiredLogin")}</PillLink>
+      </Centered>
     );
   }
 

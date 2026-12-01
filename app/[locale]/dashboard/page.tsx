@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { dateParts, formatClinicDateTime, utcToClinic } from "@/lib/timezone";
 import { SESSION_COOKIE, UUID_RE } from "@/lib/patientAuth";
+import { isManageLinkExpired } from "@/lib/manageLink";
 import { pageMetadata, type LocaleParams } from "@/lib/pageMetadata";
 
 interface BookingRow {
@@ -165,18 +166,18 @@ function BookingGroup({
           const { weekday, day, month } = dateParts(date, locale);
           const Icon = FORMAT_ICON[b.format] ?? Video;
           const cancelled = b.status === "cancelled";
-          return (
-            <li key={b.id}>
-              <Link
-                href={`/${locale}/manage/${b.cancel_token}`}
-                className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 transition-colors hover:border-pine/50 sm:p-4 dark:border-mist/10 dark:bg-mist/[0.03] dark:hover:border-mist/30"
-              >
+          // Old sessions stay in the list, but their private link no longer
+          // opens (lib/manageLink.ts), so they aren't clickable.
+          const linkExpired = isManageLinkExpired(b.scheduled_at);
+          const rowClass = "flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 sm:p-4 dark:border-mist/10 dark:bg-mist/[0.03]";
+          const content = (
+            <>
                 <span
                   className={`flex h-16 w-14 shrink-0 flex-col items-center justify-center rounded-xl ${
                     muted ? "bg-linen text-stone dark:bg-mist/[0.06] dark:text-haze" : "bg-mint text-pineDark dark:bg-mist/10 dark:text-mist"
                   }`}
                 >
-                  <span className="text-[0.7rem] font-semibold uppercase tracking-wide">{weekday}</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide">{weekday}</span>
                   <span className="font-display text-xl font-semibold leading-none">{day}</span>
                   <span className="text-[0.75rem]">{month}</span>
                 </span>
@@ -191,8 +192,21 @@ function BookingGroup({
                     </span>
                   </span>
                 </span>
-                <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-stone transition-transform group-hover:translate-x-0.5 dark:text-haze" />
-              </Link>
+            </>
+          );
+          return (
+            <li key={b.id}>
+              {linkExpired ? (
+                <div className={rowClass}>{content}</div>
+              ) : (
+                <Link
+                  href={`/${locale}/manage/${b.cancel_token}`}
+                  className={`group ${rowClass} transition-colors hover:border-pine/50 dark:hover:border-mist/30`}
+                >
+                  {content}
+                  <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-stone transition-transform group-hover:translate-x-0.5 dark:text-haze" />
+                </Link>
+              )}
             </li>
           );
         })}

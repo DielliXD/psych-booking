@@ -4,6 +4,7 @@ import { sendEmail } from "@/lib/mailer";
 import { buildConfirmationEmail } from "@/lib/email";
 import { isSlotAvailable } from "@/lib/availability";
 import { clinicTimeToUtc, DATE_RE, TIME_RE } from "@/lib/timezone";
+import { EXPIRED_RESPONSE, isManageLinkExpired } from "@/lib/manageLink";
 
 export async function POST(req: NextRequest, { params }: { params: { token: string } }) {
   try {
@@ -23,6 +24,9 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
 
     if (fetchError || !booking) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    if (isManageLinkExpired(booking.scheduled_at)) {
+      return NextResponse.json(EXPIRED_RESPONSE, { status: 410 });
     }
 
     if (booking.status === "cancelled") {

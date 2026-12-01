@@ -3,6 +3,7 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { sendEmail } from "@/lib/mailer";
 import { buildNewMessageEmail } from "@/lib/email";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { EXPIRED_RESPONSE, isManageLinkExpired } from "@/lib/manageLink";
 
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
 
@@ -29,6 +30,7 @@ async function getBooking(token: string) {
 export async function GET(req: NextRequest, { params }: { params: { token: string } }) {
   const booking = await getBooking(params.token);
   if (!booking) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (isManageLinkExpired(booking.scheduled_at)) return NextResponse.json(EXPIRED_RESPONSE, { status: 410 });
 
   const { data: messages, error } = await supabaseAdmin
     .from("messages")
@@ -43,6 +45,7 @@ export async function GET(req: NextRequest, { params }: { params: { token: strin
 export async function POST(req: NextRequest, { params }: { params: { token: string } }) {
   const booking = await getBooking(params.token);
   if (!booking) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (isManageLinkExpired(booking.scheduled_at)) return NextResponse.json(EXPIRED_RESPONSE, { status: 410 });
 
   // Same rules as the page: only chat / message sessions, not cancelled, not long over.
   const closed =
