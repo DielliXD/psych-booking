@@ -5,6 +5,7 @@ import { sendBookingConfirmation } from "@/lib/notifications";
 import { clinicTimeToUtc, DATE_RE, TIME_RE } from "@/lib/timezone";
 import { EMAIL_RE, normalizeEmail } from "@/lib/patientAuth";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { LAST_UPDATED as PRIVACY_POLICY_VERSION } from "@/content/legal";
 
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
 
@@ -123,6 +124,9 @@ export async function POST(req: NextRequest) {
         note: note || null,
         meeting_link: meetingLink,
         locale: locale === "en" ? "en" : "sq",
+        // Proof of consent (GDPR art. 7): when, and to which policy version.
+        consent_at: new Date().toISOString(),
+        consent_policy_version: PRIVACY_POLICY_VERSION,
       })
       .select()
       .single();
