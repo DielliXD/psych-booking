@@ -15,9 +15,10 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const { bookingId, messagePreview } = await req.json();
-    if (!bookingId || !messagePreview) {
-      return NextResponse.json({ error: "bookingId and messagePreview are required" }, { status: 400 });
+    // Only the booking id: the message text never goes into the email (health data).
+    const { bookingId } = await req.json();
+    if (!bookingId) {
+      return NextResponse.json({ error: "bookingId is required" }, { status: 400 });
     }
 
     const { data: booking } = await supabaseAdmin
@@ -35,7 +36,6 @@ export async function POST(req: NextRequest) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
     const { subject, html } = buildNewMessageEmail(locale, {
       recipientName: patient.name,
-      messagePreview: messagePreview.slice(0, 200),
       link: `${siteUrl}/${locale}/manage/${booking.cancel_token}`,
       isForAdmin: false,
     });

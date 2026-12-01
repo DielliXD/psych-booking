@@ -258,7 +258,7 @@ function AdminMessageThread({ bookingId }: { bookingId: string }) {
     await supabase.from("messages").insert({ booking_id: bookingId, sender: "psychologist", content: draft.trim() });
     adminFetch("/api/bookings/notify-patient-message", {
       method: "POST",
-      body: JSON.stringify({ bookingId, messagePreview: draft.trim() }),
+      body: JSON.stringify({ bookingId }),
     }).catch((err) => console.error("Failed to notify patient:", err));
     setDraft("");
     setSending(false);

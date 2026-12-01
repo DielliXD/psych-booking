@@ -80,9 +80,8 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
         const patient = Array.isArray(booking.patients) ? booking.patients[0] : booking.patients;
         const locale = booking.locale === "en" ? "en" : "sq";
         const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
+        // No message text in the email (health data) — see buildNewMessageEmail.
         const { subject, html } = buildNewMessageEmail(locale, {
-          recipientName: "there", // she may not have a first-name field split out; keep it generic
-          messagePreview: content.slice(0, 200),
           link: `${siteUrl}/admin/bookings`,
           isForAdmin: true,
           patientName: patient?.name,

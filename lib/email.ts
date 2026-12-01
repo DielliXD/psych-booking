@@ -160,49 +160,50 @@ export function buildCancellationEmail(locale: "en" | "sq", data: { name: string
   return { subject: t.subject, html };
 }
 
+// "You have a new message" emails. On purpose they never include the
+// message itself: therapy messages are health data, and an email passes
+// through the email provider (Resend, USA) and stays in inboxes, previews
+// and backups. The email only says there is a message; reading it happens
+// on the site, behind the private link.
 const newMessageCopy = {
   en: {
     subject: "New message about your session",
-    greeting: (name: string) => `Hi ${name},`,
-    bodyToPatient: "You've received a new message from your therapist:",
-    bodyToAdmin: (patientName: string) => `You've received a new message from ${patientName}:`,
-    button: "View and reply",
+    greeting: (name?: string) => (name ? `Hi ${name},` : "Hi,"),
+    bodyToPatient: "You have a new message from your therapist.",
+    bodyToAdmin: (patientName: string) => `You have a new message from ${patientName}.`,
+    privacy: "For your privacy, the message itself isn't included in this email.",
+    privacyAdmin: "For the patient's privacy, the message itself isn't included in this email.",
+    button: "Read and reply",
     footer: "Sessions using chat or messaging are checked periodically, not instantly — reply whenever suits you.",
   },
   sq: {
     subject: "Mesazh i ri për seancën tënde",
-    greeting: (name: string) => `Përshëndetje ${name},`,
-    bodyToPatient: "Ke marrë një mesazh të ri nga terapistja jote:",
-    bodyToAdmin: (patientName: string) => `Ke marrë një mesazh të ri nga ${patientName}:`,
-    button: "Shiko dhe përgjigju",
+    greeting: (name?: string) => (name ? `Përshëndetje ${name},` : "Përshëndetje,"),
+    bodyToPatient: "Ke një mesazh të ri nga terapistja jote.",
+    bodyToAdmin: (patientName: string) => `Ke një mesazh të ri nga ${patientName}.`,
+    privacy: "Për privatësinë tënde, vetë mesazhi nuk përfshihet në këtë email.",
+    privacyAdmin: "Për privatësinë e pacientit, vetë mesazhi nuk përfshihet në këtë email.",
+    button: "Lexo dhe përgjigju",
     footer: "Seancat me bisedë ose mesazhe kontrollohen periodikisht, jo menjëherë — përgjigju sa herë të përshtatet.",
   },
 } as const;
 
 export function buildNewMessageEmail(
   locale: "en" | "sq",
-  data: { recipientName: string; messagePreview: string; link: string; isForAdmin: boolean; patientName?: string }
+  data: { recipientName?: string; link: string; isForAdmin: boolean; patientName?: string }
 ) {
   const t = newMessageCopy[locale] ?? newMessageCopy.en;
-  data = {
-    ...data,
-    recipientName: escapeHtml(data.recipientName),
-    // escape first, then keep the patient's line breaks readable
-    messagePreview: escapeHtml(data.messagePreview).replace(/\n/g, "<br>"),
-    link: escapeHtml(data.link),
-    patientName: escapeHtml(data.patientName),
-  };
-  const body = data.isForAdmin ? t.bodyToAdmin(data.patientName ?? "") : t.bodyToPatient;
+  const recipientName = data.recipientName ? escapeHtml(data.recipientName) : undefined;
+  const link = escapeHtml(data.link);
+  const body = data.isForAdmin ? t.bodyToAdmin(escapeHtml(data.patientName ?? "")) : t.bodyToPatient;
 
   const html = `
     <div style="font-family: sans-serif; max-width: 480px; margin: auto; color: #23302B;">
-      <p>${t.greeting(data.recipientName)}</p>
+      <p>${t.greeting(recipientName)}</p>
       <p>${body}</p>
-      <blockquote style="border-left: 3px solid #C08974; padding-left: 14px; color: #555; margin: 16px 0;">
-        ${data.messagePreview}
-      </blockquote>
-      <p style="margin: 24px 0;"><a href="${data.link}" style="background:#2F4F44;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;">${t.button}</a></p>
-      <p style="color: #999; font-size: 13px;">${t.footer}</p>
+      <p style="color: #666; font-size: 14px;">${data.isForAdmin ? t.privacyAdmin : t.privacy}</p>
+      <p style="margin: 24px 0;"><a href="${link}" style="background:#2F4F44;color:#fff;padding:12px 24px;border-radius:999px;text-decoration:none;">${t.button}</a></p>
+      ${data.isForAdmin ? "" : `<p style="color: #999; font-size: 13px;">${t.footer}</p>`}
     </div>
   `;
 
