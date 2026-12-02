@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
     // admin access needs a row in admin_users (migration 009).
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${window.location.origin}/admin/calendar`, shouldCreateUser: false },
+      options: { emailRedirectTo: `${window.location.origin}/admin/today`, shouldCreateUser: false },
     });
     setSending(false);
     // Unknown emails get the same answer as known ones, so the form can't be

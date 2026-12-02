@@ -395,6 +395,111 @@
       "sentTitle": "Kontrollo email-in",
       "sent": "Nëse ky email ka qasje në panel, lidhja e hyrjes po vjen.",
       "tooMany": "Shumë tentime. Prit pak dhe provo përsëri."
+    },
+    "overview": {
+      "stats": {
+        "today": "Seanca sot",
+        "week": "7 ditët e ardhshme",
+        "waiting": "Pa përgjigje"
+      },
+      "todayTitle": "Seancat e sotme",
+      "todayEmpty": "Sot nuk ke asnjë seancë.",
+      "nextTitle": "Në vijim",
+      "nextEmpty": "Asnjë seancë në 7 ditët e ardhshme.",
+      "waitingTitle": "Mesazhe që presin përgjigje",
+      "waitingEmpty": "Asnjë mesazh nuk pret përgjigje.",
+      "recentTitle": "Rezervimet e fundit",
+      "recentEmpty": "Ende nuk ka rezervime.",
+      "tomorrow": "Nesër",
+      "now": "Tani",
+      "done": "Kaloi",
+      "isNew": "E re",
+      "join": "Hyr në video",
+      "booked": "Rezervoi më {when}",
+      "seeAll": "Të gjitha rezervimet",
+      "open": "Hap",
+      "error": "Të dhënat nuk u ngarkuan. Rifresko faqen."
+    },
+    "labels": {
+      "individual": "Individuale",
+      "couples": "Për çifte",
+      "video": "Video",
+      "chat": "Bisedë",
+      "async": "Mesazhe",
+      "status": {
+        "pending": "Në pritje",
+        "confirmed": "Konfirmuar",
+        "completed": "Përfunduar",
+        "cancelled": "Anuluar"
+      }
+    },
+    "bookings": {
+      "title": "Rezervimet",
+      "tabsLabel": "Filtro rezervimet",
+      "tabs": {
+        "upcoming": "Në vijim",
+        "past": "Të kaluara",
+        "cancelled": "Anuluara"
+      },
+      "search": "Kërko me emër ose email",
+      "empty": {
+        "upcoming": "Nuk ke seanca në vijim.",
+        "past": "Ende nuk ka seanca të kaluara.",
+        "cancelled": "Nuk ka rezervime të anuluara."
+      },
+      "noResults": "Asnjë rezervim nuk përputhet me kërkimin.",
+      "error": "Rezervimet nuk u ngarkuan. Rifresko faqen.",
+      "today": "Sot",
+      "tomorrow": "Nesër",
+      "yesterday": "Dje",
+      "clientNote": "Shënimi i klientit",
+      "actions": {
+        "complete": "Shëno si e përfunduar",
+        "resend": "Ridërgo konfirmimin",
+        "cancel": "Anulo seancën",
+        "cancelConfirm": "Ta anulojmë këtë seancë? Klienti njoftohet me email.",
+        "cancelYes": "Po, anuloje",
+        "cancelNo": "Jo, mbaje",
+        "cancelling": "Po anulohet…",
+        "cancelled": "U anulua. Klienti u njoftua me email.",
+        "cancelledNoEmail": "U anulua, por email-i te klienti nuk u dërgua.",
+        "resent": "Email-i i konfirmimit u dërgua.",
+        "resendFailed": "Email-i nuk u dërgua.",
+        "failed": "Diçka shkoi keq. Provo përsëri."
+      },
+      "notes": {
+        "add": "Shto shënime private",
+        "edit": "Shënimet private",
+        "placeholder": "Vetëm ti i sheh. Klienti nuk i sheh kurrë.",
+        "label": "Shënimet private për këtë seancë",
+        "save": "Ruaj shënimet",
+        "saving": "Po ruhet…",
+        "saved": "U ruajt",
+        "failed": "Nuk u ruajt. Provo përsëri."
+      },
+      "messages": {
+        "toggle": "Mesazhet",
+        "empty": "Ende nuk ka mesazhe.",
+        "placeholder": "Shkruaj përgjigjen…",
+        "label": "Përgjigja jote",
+        "send": "Dërgo",
+        "failed": "Mesazhi nuk u dërgua. Provo përsëri."
+      },
+      "gdpr": {
+        "toggle": "Të dhënat (GDPR)",
+        "exportTitle": "Shkarko të dhënat",
+        "exportText": "Gjithçka që ruhet për këtë klient, në një skedar JSON.",
+        "export": "Shkarko (JSON)",
+        "exported": "U shkarkua. Lexoje para se t’ia dërgosh klientit.",
+        "exportFailed": "Të dhënat nuk u shkarkuan.",
+        "deleteTitle": "Fshi klientin përgjithmonë",
+        "deleteText": "Fshihen të gjitha rezervimet, mesazhet dhe shënimet e {name}. Kjo nuk kthehet mbrapa. Shkruaj email-in e klientit për ta konfirmuar.",
+        "confirmLabel": "Email-i i klientit",
+        "delete": "Fshi klientin",
+        "deleting": "Po fshihet…",
+        "mismatch": "Email-i nuk përputhet me këtë klient.",
+        "deleteFailed": "Klienti nuk u fshi. Provo përsëri."
+      }
     }
   }
 }

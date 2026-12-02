@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { NextIntlClientProvider, useTranslations, type AbstractIntlMessages } from "next-intl";
-import { CalendarClock, Inbox, LogOut, Settings, type LucideIcon } from "lucide-react";
+import { CalendarClock, Home, Inbox, LogOut, Settings, type LucideIcon } from "lucide-react";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Logo } from "@/components/Logo";
@@ -30,7 +30,8 @@ export function AdminShell({
   );
 }
 
-const NAV: { href: string; key: "bookings" | "calendar" | "settings"; icon: LucideIcon }[] = [
+const NAV: { href: string; key: "today" | "bookings" | "calendar" | "settings"; icon: LucideIcon }[] = [
+  { href: "/admin/today", key: "today", icon: Home },
   { href: "/admin/bookings", key: "bookings", icon: Inbox },
   { href: "/admin/calendar", key: "calendar", icon: CalendarClock },
   { href: "/admin/settings", key: "settings", icon: Settings },
@@ -61,7 +62,7 @@ function Gate({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-linen text-ink dark:bg-night dark:text-mist">
       <header className="sticky top-0 z-40 border-b border-line/70 bg-linen/85 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-mist/10 dark:bg-night/85">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-page">
-          <Link href="/admin/bookings" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
+          <Link href="/admin/today" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
             <Logo size={32} />
             <span className="font-display text-lg font-semibold tracking-tight">Shprehu</span>
             <span className="rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-pineDark dark:bg-mist/10 dark:text-mist">
