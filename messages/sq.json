@@ -373,5 +373,28 @@
     "text": "Lidhja mund të jetë e gabuar ose faqja është zhvendosur. Provo nga ballina.",
     "home": "Kthehu në ballinë",
     "book": "Rezervo një seancë"
+  },
+  "admin": {
+    "brand": "Paneli",
+    "nav": {
+      "today": "Sot",
+      "bookings": "Rezervimet",
+      "calendar": "Orari",
+      "settings": "Cilësimet",
+      "main": "Navigimi i panelit"
+    },
+    "signOut": "Dil",
+    "loading": "Duke u ngarkuar…",
+    "login": {
+      "title": "Hyrja në panel",
+      "intro": "Shkruaj email-in tënd dhe të dërgojmë një lidhje hyrjeje.",
+      "email": "Email",
+      "emailPlaceholder": "ti@shembull.com",
+      "send": "Dërgo lidhjen e hyrjes",
+      "sending": "Po dërgohet…",
+      "sentTitle": "Kontrollo email-in",
+      "sent": "Nëse ky email ka qasje në panel, lidhja e hyrjes po vjen.",
+      "tooMany": "Shumë tentime. Prit pak dhe provo përsëri."
+    }
   }
 }
