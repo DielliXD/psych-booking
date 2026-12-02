@@ -55,7 +55,7 @@ create table bookings (
   cancel_token uuid not null default gen_random_uuid(), -- private link for self-service cancel
   locale text not null default 'sq', -- which language the patient booked in, for reminder/cancel emails
   consent_at timestamptz, -- when the patient consented (GDPR art. 7 proof)
-  consent_policy_version text, -- privacy policy version agreed to (LAST_UPDATED in content/legal.ts)
+  consent_policy_version text, -- privacy policy version agreed to (PRIVACY_LAST_UPDATED in content/legal.ts)
   reminder_sent_at timestamptz, -- prevents sending the 24h reminder twice
   created_at timestamptz default now()
 );

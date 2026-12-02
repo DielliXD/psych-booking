@@ -5,7 +5,7 @@ import { sendBookingConfirmation } from "@/lib/notifications";
 import { clinicTimeToUtc, DATE_RE, TIME_RE } from "@/lib/timezone";
 import { EMAIL_RE, normalizeEmail } from "@/lib/patientAuth";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
-import { LAST_UPDATED as PRIVACY_POLICY_VERSION } from "@/content/legal";
+import { PRIVACY_LAST_UPDATED as PRIVACY_POLICY_VERSION } from "@/content/legal";
 
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
 

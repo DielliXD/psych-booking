@@ -7,12 +7,16 @@
 //
 // Practice details live in one place — update PRACTICE when the business is
 // registered (add the business name and registration number) and bump
-// LAST_UPDATED whenever the text changes.
+// the matching date (LAST_UPDATED for terms, PRIVACY_LAST_UPDATED for privacy)
+// whenever the text changes.
 
 import { PRACTICE } from "@/lib/practice";
 export { PRACTICE };
 
-export const LAST_UPDATED = "2026-11-01";
+export const LAST_UPDATED = "2026-11-01"; // Terms of Use
+// Privacy Policy version. Also stored with each booking as the consent version
+// (bookings.consent_policy_version), so bump it whenever the privacy text changes.
+export const PRIVACY_LAST_UPDATED = "2026-12-02";
 
 export type LegalBlock = string | { list: string[] };
 export interface LegalSection {
@@ -45,7 +49,8 @@ const privacySq: LegalDoc = {
             "Shënimin opsional që shkruan gjatë rezervimit dhe mesazhet që shkëmben me terapisten përmes faqes.",
             "Shënimet klinike që terapistja mban për seancat. Këto janë private dhe nuk shfaqen te llogaria jote.",
             "Mesazhet që dërgon përmes formës së kontaktit.",
-            "Të dhëna teknike minimale: një cookie për të mbajtur të kyçur llogarinë tënde, preferenca e gjuhës dhe e pamjes (e çelët/e errët), dhe adresa IP që përdoret përkohësisht për të parandaluar abuzimin me formularët.",
+            "Regjistrin e pëlqimit: kur e dhe pëlqimin gjatë rezervimit dhe cilin version të kësaj politike pranove.",
+            "Të dhëna teknike minimale: një cookie për të mbajtur të kyçur llogarinë tënde, preferenca e gjuhës dhe e pamjes (e çelët/e errët). Për të parandaluar abuzimin me formularët, adresa IP dhe email-i ruhen vetëm si kod i njëanshëm (hash) që nuk mund të kthehet në tekst, dhe fshihen pas 24 orësh.",
           ],
         },
         "Nuk përdorim mjete analitike, reklama apo gjurmues të palëve të treta.",
@@ -93,7 +98,9 @@ const privacySq: LegalDoc = {
           list: [
             "Shënimet klinike dhe historiku i seancave ruhen për aq kohë sa e kërkojnë rregullat ligjore dhe profesionale për dokumentacionin shëndetësor.",
             "Të dhënat e kontaktit dhe mesazhet ruhen gjatë kohës që je klient/e, dhe më pas fshihen ose anonimizohen me kërkesën tënde, përveç nëse ligji kërkon t'i ruajmë.",
-            "Lidhjet e hyrjes skadojnë pas 1 ore. Sesioni i kyçur zgjat deri në 30 ditë, ose deri sa të dalësh nga llogaria.",
+            "Lidhja private në email-et e rezervimit (për ta parë, ndryshuar ose anuluar seancën dhe për mesazhet) punon deri 30 ditë pas seancës. Pas kësaj, seancat i sheh duke hyrë në llogari.",
+            "Lidhjet e hyrjes punojnë një herë dhe skadojnë pas 1 ore. Sesioni i kyçur zgjat deri në 30 ditë, ose deri sa të dalësh nga llogaria.",
+            "Të dhënat kundër abuzimit (si kod hash) fshihen pas 24 orësh.",
           ],
         },
       ],
@@ -101,7 +108,7 @@ const privacySq: LegalDoc = {
     {
       heading: "7. Siguria",
       body: [
-        "Faqja përdor lidhje të enkriptuar (HTTPS). Qasja në databazë është e kufizuar me rregulla strikte, paneli i terapistes mbrohet me hyrje të verifikuar, dhe lidhjet e hyrjes për pacientët punojnë vetëm një herë. Nëse ndodh ndonjë shkelje që rrezikon të drejtat e tua, do ta njoftojmë Agjencinë për Informim dhe Privatësi brenda 72 orëve dhe ty pa vonesë, siç e kërkon ligji.",
+        "Faqja përdor lidhje të enkriptuar (HTTPS). Të dhënat e pacientëve mund t'i lexojë vetëm llogaria e terapistes, me hyrje të verifikuar; databaza nuk i jep asgjë publikut. Lidhjet e hyrjes për pacientët punojnë vetëm një herë, dhe lidhjet në email skadojnë pas 30 ditësh. Email-et e njoftimit nuk e përmbajnë kurrë tekstin e mesazheve tuaja; mesazhet lexohen vetëm në faqe. Nëse ndodh ndonjë shkelje që rrezikon të drejtat e tua, do ta njoftojmë Agjencinë për Informim dhe Privatësi brenda 72 orëve dhe ty pa vonesë, siç e kërkon ligji.",
       ],
     },
     {
@@ -114,7 +121,7 @@ const privacySq: LegalDoc = {
             "të kërkosh korrigjimin e të dhënave të pasakta;",
             "të kërkosh fshirjen e të dhënave, përveç atyre që ligji na detyron t'i ruajmë;",
             "të kufizosh ose të kundërshtosh përpunimin;",
-            "të marrësh të dhënat në një format që mund t'ia japësh dikujt tjetër (bartshmëria);",
+            "të marrësh të dhënat në një format që mund t'ia japësh dikujt tjetër (bartshmëria) — të dhënat t'i japim si skedar JSON;",
             "të tërheqësh pëlqimin në çdo kohë.",
           ],
         },
@@ -161,7 +168,8 @@ const privacyEn: LegalDoc = {
             "The optional note you write when booking, and the messages you exchange with your therapist through the site.",
             "Clinical notes the therapist keeps about sessions. These are private and are not shown in your account.",
             "Messages you send through the contact form.",
-            "Minimal technical data: a cookie that keeps you signed in, your language and light/dark preference, and your IP address, used briefly to prevent abuse of forms.",
+            "A consent record: when you gave consent while booking, and which version of this policy you agreed to.",
+            "Minimal technical data: a cookie that keeps you signed in, and your language and light/dark preference. To prevent abuse of forms, your IP address and email are stored only as a one-way code (hash) that can't be turned back into text, and deleted after 24 hours.",
           ],
         },
         "We don't use analytics, advertising or third-party trackers.",
@@ -209,7 +217,9 @@ const privacyEn: LegalDoc = {
           list: [
             "Clinical notes and session history are kept for as long as legal and professional rules for health records require.",
             "Contact details and messages are kept while you are a client, and afterwards deleted or anonymised on request, unless the law requires us to keep them.",
-            "Login links expire after 1 hour. A signed-in session lasts up to 30 days, or until you sign out.",
+            "The private link in booking emails (to view, change or cancel a session, and for messages) works until 30 days after the session. After that, you see your sessions by signing in.",
+            "Login links work once and expire after 1 hour. A signed-in session lasts up to 30 days, or until you sign out.",
+            "Abuse-prevention data (stored as a hash) is deleted after 24 hours.",
           ],
         },
       ],
@@ -217,7 +227,7 @@ const privacyEn: LegalDoc = {
     {
       heading: "7. Security",
       body: [
-        "The site uses encrypted connections (HTTPS). Database access is restricted by strict rules, the therapist's panel is protected by verified login, and patient login links work only once. If a breach occurs that puts your rights at risk, we will notify the Information and Privacy Agency within 72 hours and you without undue delay, as the law requires.",
+        "The site uses encrypted connections (HTTPS). Patient data can only be read by the therapist's account, behind verified login; the database gives nothing to the public. Patient login links work only once, and links in emails expire after 30 days. Notification emails never contain the text of your messages; messages are read only on the site. If a breach occurs that puts your rights at risk, we will notify the Information and Privacy Agency within 72 hours and you without undue delay, as the law requires.",
       ],
     },
     {
@@ -230,7 +240,7 @@ const privacyEn: LegalDoc = {
             "have inaccurate data corrected;",
             "have your data deleted, except what the law requires us to keep;",
             "restrict or object to processing;",
-            "receive your data in a format you can give to someone else (portability);",
+            "receive your data in a format you can give to someone else (portability) — we provide it as a JSON file;",
             "withdraw your consent at any time.",
           ],
         },
