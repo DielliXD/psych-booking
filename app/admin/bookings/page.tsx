@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { formatClinicDateTime } from "@/lib/timezone";
 import { adminFetch } from "@/lib/adminFetch";
-import { NotebookPen, ChevronDown, MessageSquare, Send, XCircle, CheckCircle2, MailCheck } from "lucide-react";
+import { NotebookPen, ChevronDown, MessageSquare, Send, XCircle, CheckCircle2, MailCheck, Download, Trash2 } from "lucide-react";
 
 interface BookingRow {
   id: string;
@@ -13,7 +13,14 @@ interface BookingRow {
   scheduled_at: string;
   status: string;
   note: string | null;
-  patients: { name: string; email: string; phone: string | null } | { name: string; email: string; phone: string | null }[];
+  patients: Patient | Patient[];
+}
+
+interface Patient {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
 }
 
 interface SessionNote {
@@ -35,7 +42,7 @@ export default function AdminBookingsPage() {
     const [{ data: b }, { data: notes }] = await Promise.all([
       supabase
         .from("bookings")
-        .select("id, session_type, format, scheduled_at, status, note, patients(name, email, phone)")
+        .select("id, session_type, format, scheduled_at, status, note, patients(id, name, email, phone)")
         .order("scheduled_at", { ascending: true }),
       supabase.from("session_notes").select("booking_id, notes"),
     ]);
@@ -83,6 +90,7 @@ export default function AdminBookingsPage() {
         sessionNotes={sessionNotes}
         onSaveNote={saveSessionNote}
         onStatusChanged={handleStatusChanged}
+        onPatientDeleted={loadAll}
       />
       <BookingGroup
         title="Past"
@@ -91,6 +99,7 @@ export default function AdminBookingsPage() {
         sessionNotes={sessionNotes}
         onSaveNote={saveSessionNote}
         onStatusChanged={handleStatusChanged}
+        onPatientDeleted={loadAll}
       />
     </div>
   );
@@ -103,6 +112,7 @@ function BookingGroup({
   sessionNotes,
   onSaveNote,
   onStatusChanged,
+  onPatientDeleted,
 }: {
   title: string;
   bookings: BookingRow[];
@@ -110,6 +120,7 @@ function BookingGroup({
   sessionNotes: Record<string, string>;
   onSaveNote: (bookingId: string, text: string) => Promise<void>;
   onStatusChanged: (bookingId: string, status: string) => void;
+  onPatientDeleted: () => void;
 }) {
   return (
     <section>
@@ -123,6 +134,7 @@ function BookingGroup({
             existingNote={sessionNotes[b.id] ?? ""}
             onSaveNote={onSaveNote}
             onStatusChanged={onStatusChanged}
+            onPatientDeleted={onPatientDeleted}
           />
         ))}
       </div>
@@ -135,11 +147,13 @@ function BookingCard({
   existingNote,
   onSaveNote,
   onStatusChanged,
+  onPatientDeleted,
 }: {
   booking: BookingRow;
   existingNote: string;
   onSaveNote: (bookingId: string, text: string) => Promise<void>;
   onStatusChanged: (bookingId: string, status: string) => void;
+  onPatientDeleted: () => void;
 }) {
   const [noteOpen, setNoteOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -222,6 +236,8 @@ function BookingCard({
           {chatOpen && <AdminMessageThread bookingId={b.id} />}
         </>
       )}
+
+      {patient && <PatientDataActions patient={patient} onDeleted={onPatientDeleted} />}
     </div>
   );
 }
@@ -427,6 +443,109 @@ function BookingActions({
 
       {message && (
         <span className={`text-xs ${message.error ? "text-clay" : "text-pine dark:text-sage"}`}>{message.text}</span>
+      )}
+    </div>
+  );
+}
+
+// GDPR tools for the patient on this booking: download everything stored
+// about them (access / portability request), or erase them for good
+// (erasure request). Erasing removes all of the patient's bookings, not just
+// this one, so it asks for their email to be typed first.
+function PatientDataActions({ patient, onDeleted }: { patient: Patient; onDeleted: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
+
+  async function exportData() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await adminFetch(`/api/admin/patients/${patient.id}/export`);
+      if (!res.ok) throw new Error();
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `patient-data-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setMessage({ text: "Downloaded. Review it before sending it to the patient." });
+    } catch {
+      setMessage({ text: "Couldn't export the data.", error: true });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function erase() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const res = await adminFetch(`/api/admin/patients/${patient.id}`, {
+        method: "DELETE",
+        body: JSON.stringify({ confirmEmail }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setMessage({ text: json.error ?? "Couldn't delete.", error: true });
+        return;
+      }
+      onDeleted();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const btn = "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs transition-colors disabled:opacity-50";
+  const matches = confirmEmail.trim().toLowerCase() === patient.email.trim().toLowerCase();
+
+  return (
+    <div className="mt-3 border-t border-pine/10 pt-3 dark:border-sage/10">
+      <button
+        onClick={() => setOpen(!open)}
+        className="inline-flex items-center gap-1.5 text-xs text-ink/50 hover:underline dark:text-mist/50"
+      >
+        Patient data (GDPR)
+        <ChevronDown size={13} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div className="mt-3 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={exportData}
+              disabled={busy}
+              className={`${btn} border-pine/20 text-pine hover:bg-pine/5 dark:border-sage/20 dark:text-sage dark:hover:bg-sage/10`}
+            >
+              <Download size={13} /> Export all data (JSON)
+            </button>
+          </div>
+          <div className="rounded-lg border border-clay/30 p-3">
+            <p className="text-xs text-clay">
+              Delete this patient permanently: every booking, message and session note of {patient.name}. This can't be
+              undone. Type their email to confirm.
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <input
+                value={confirmEmail}
+                onChange={(e) => setConfirmEmail(e.target.value)}
+                placeholder={patient.email}
+                aria-label="Type the patient's email to confirm"
+                className="min-w-0 flex-1 rounded-lg border border-clay/30 bg-transparent px-3 py-1.5 text-base outline-none focus:border-clay sm:text-sm"
+              />
+              <button
+                onClick={erase}
+                disabled={busy || !matches}
+                className={`${btn} border-clay bg-clay text-white hover:opacity-90`}
+              >
+                <Trash2 size={13} /> {busy ? "Deleting..." : "Delete patient"}
+              </button>
+            </div>
+          </div>
+          {message && (
+            <p className={`text-xs ${message.error ? "text-clay" : "text-pine dark:text-sage"}`}>{message.text}</p>
+          )}
+        </div>
       )}
     </div>
   );
