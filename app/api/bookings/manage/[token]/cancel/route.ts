@@ -35,7 +35,6 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
     return NextResponse.json({ error: "Failed to cancel" }, { status: 500 });
   }
 
-  // Best-effort confirmation email — don't fail the cancellation if this fails
   try {
     const patient = Array.isArray(booking.patients) ? booking.patients[0] : booking.patients;
     if (patient?.email) {
@@ -54,8 +53,6 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
     console.error("Cancellation email failed to send:", err);
   }
 
-  // The unique(psychologist_id, scheduled_at) constraint only blocks
-  // *active* rows implicitly via our availability query filtering by time —
-  // cancelled bookings are excluded there, so the slot reopens automatically.
+  // Availability ignores cancelled bookings, so the slot reopens.
   return NextResponse.json({ ok: true });
 }

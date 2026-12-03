@@ -5,17 +5,14 @@ import { BreathingFigure } from "@/components/home/BreathingFigure";
 import { NextSlots } from "@/components/home/NextSlots";
 import { getPrices } from "@/lib/prices";
 
-// Path under /public once Filloreta has a portrait (e.g. "/images/filloreta.jpg").
-// Until then a calm monogram card stands in — never a "[photo]" placeholder.
+// Portrait path under /public (e.g. "/images/filloreta.jpg"). Until then a monogram card shows.
 const PORTRAIT_SRC: string | null = null;
 
 const FAQ_KEYS = ["q1", "q3", "q4", "q7"] as const;
 
-// Prices on the home page come from the admin; re-read at most once a minute.
 export const revalidate = 60;
 
 export default async function HomePage({ params: { locale } }: { params: { locale: string } }) {
-  // Static rendering with next-intl
   setRequestLocale(locale);
   const [t, tServices, tFaq, prices] = await Promise.all([
     getTranslations("home"),
@@ -39,7 +36,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
 
   return (
     <>
-      {/* ───────── Hero ───────── */}
+      {/* Hero */}
       <section className="relative overflow-hidden bg-night text-mist">
         <div className="mx-auto px-page grid max-w-6xl items-center gap-8 pb-16 pt-8 sm:gap-10 sm:pb-20 sm:pt-14 md:grid-cols-[1.15fr_0.85fr] md:gap-12 lg:gap-16 lg:py-24 short:py-10">
           <div className="order-2 md:order-1">
@@ -86,7 +83,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         </div>
       </section>
 
-      {/* ───────── Topics ───────── */}
+      {/* Topics */}
       <section className="mx-auto px-page max-w-6xl pb-6 pt-16 sm:pt-24">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-x-12 gap-y-4 sm:mb-10">
           <h2 className="max-w-xl text-display-lg font-semibold">{t("topicsTitle")}</h2>
@@ -104,7 +101,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         </ul>
       </section>
 
-      {/* ───────── About teaser ───────── */}
+      {/* About teaser */}
       <section className="mx-auto px-page max-w-6xl py-14 sm:py-20">
         <div className="grid items-center gap-8 rounded-[2rem] border border-line bg-white p-5 sm:p-10 md:grid-cols-[0.8fr_1.2fr] md:gap-12 lg:p-14 dark:border-mist/10 dark:bg-mist/[0.03]">
           <div className="relative mx-auto aspect-square w-full max-w-[13rem] overflow-hidden sm:max-w-[16rem] md:aspect-[4/5] md:max-w-sm rounded-3xl bg-mint dark:bg-mist/10">
@@ -136,7 +133,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         </div>
       </section>
 
-      {/* ───────── How it works + live times ───────── */}
+      {/* How it works + live times */}
       <section id="how" className="mx-auto px-page max-w-6xl py-14 sm:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
@@ -177,7 +174,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         </div>
       </section>
 
-      {/* ───────── Formats + prices ───────── */}
+      {/* Formats + prices */}
       <section className="mx-auto px-page max-w-6xl py-14 sm:py-20">
         <h2 className="mb-8 text-display-lg font-semibold sm:mb-10">{t("formatsTitle")}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -226,7 +223,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         )}
       </section>
 
-      {/* ───────── FAQ ───────── */}
+      {/* FAQ */}
       <section className="mx-auto px-page max-w-3xl py-14 sm:py-20">
         <h2 className="mb-8 text-center text-display-lg font-semibold sm:mb-10">{t("faqTitle")}</h2>
         <div className="flex flex-col gap-3">
@@ -253,7 +250,7 @@ export default async function HomePage({ params: { locale } }: { params: { local
         </p>
       </section>
 
-      {/* ───────── Final CTA ───────── */}
+      {/* Final CTA */}
       <section className="mx-auto px-page max-w-6xl pb-6 pt-6 sm:pt-10">
         <div className="relative overflow-hidden rounded-[2rem] bg-night dark:bg-mist/[0.07] dark:ring-1 dark:ring-inset dark:ring-mist/10 px-5 py-12 text-mist xs:px-6 sm:px-12 sm:py-16 lg:px-16">
           <div

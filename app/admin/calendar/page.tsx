@@ -24,12 +24,10 @@ export default function AdminCalendarPage() {
   const [exceptions, setExceptions] = useState<Exception[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // New rule form state
   const [newDay, setNewDay] = useState(1);
   const [newStart, setNewStart] = useState("09:00");
   const [newEnd, setNewEnd] = useState("17:00");
 
-  // New blocked date form state
   const [blockDate, setBlockDate] = useState("");
   const [blockReason, setBlockReason] = useState("");
 

@@ -1,9 +1,5 @@
-// SERVER-SIDE ONLY. The one place that talks to Resend.
-//
-// The Resend client is created lazily, on first send. Creating it at the top
-// of a file (`const resend = new Resend(...)`) crashes the whole API route
-// when RESEND_API_KEY is missing — which turned a missing email key into
-// "booking failed". Now a missing key just skips the email with a warning.
+// Server only. The Resend client is created lazily, so a missing RESEND_API_KEY
+// skips the email with a warning instead of crashing the API route.
 import { Resend } from "resend";
 
 let client: Resend | null = null;

@@ -2,10 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { sendBookingConfirmation } from "@/lib/notifications";
 
-// Admin-only: (re)send the confirmation email for a booking.
-// New bookings get their confirmation automatically from /api/bookings/create
-// on the server, so the public booking page never calls this anymore —
-// previously anyone who knew a booking id could trigger emails with it.
+// Admin only: resend a confirmation email. New bookings get theirs from /api/bookings/create.
 export async function POST(req: NextRequest) {
   if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

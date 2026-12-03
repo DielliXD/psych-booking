@@ -1,13 +1,6 @@
-// SERVER-SIDE ONLY. Rate limits: at most `limit` hits per `windowMs` per key.
-//
-// Counted in the database (supabase/migration_011_rate_limits.sql), so the
-// limit holds across every serverless instance on Vercel. Keys are HMAC
-// hashes, so no IP address or email is stored in plain text, and the
-// database forgets them after a day.
-//
-// If the database check fails (e.g. the migration hasn't been run yet), it
-// falls back to counting in this instance's memory: a speed bump, never an
-// open door.
+// Server only. At most `limit` hits per `windowMs` per key, counted in the database
+// (migration 011) so it holds across serverless instances. Keys are HMAC hashes.
+// If the database check fails, it falls back to counting in memory.
 import { createHmac } from "crypto";
 import { supabaseAdmin } from "./supabaseAdmin";
 
@@ -30,7 +23,7 @@ export async function rateLimit(key: string, limit: number, windowMs: number): P
   return data;
 }
 
-// ── In-memory fallback (per instance) ──
+// In-memory fallback (per instance)
 const hits = new Map<string, number[]>();
 
 function memoryRateLimit(key: string, limit: number, windowMs: number): boolean {

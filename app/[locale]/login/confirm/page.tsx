@@ -3,12 +3,9 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ArrowRight, LogIn } from "lucide-react";
 import { UUID_RE } from "@/lib/patientAuth";
 
-// The page behind the login link in the email. Opening it does NOT sign in:
-// email providers (Outlook Safe Links, Gmail, antivirus) open links on their
-// own to scan them, and that used to burn the one-time token before the
-// patient ever clicked. Signing in happens only when the patient presses the
-// button, which POSTs the token to /api/auth/patient/verify. Scanners open
-// pages; they don't submit forms. Works without JavaScript (plain form).
+// Opening the login link doesn't sign in: email scanners open links and used to burn
+// the one-time token. The button POSTs it to /api/auth/patient/verify instead
+// (scanners don't submit forms). Works without JavaScript.
 export const dynamic = "force-dynamic";
 
 export default async function LoginConfirmPage({

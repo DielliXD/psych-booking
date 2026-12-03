@@ -47,7 +47,7 @@ function patientOf(b: BookingRow): Patient | null {
   return (Array.isArray(b.patients) ? b.patients[0] : b.patients) ?? null;
 }
 
-// Shared button looks. Every control is at least 44px tall.
+// Every control is at least 44px tall.
 const BTN =
   "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-4 text-[0.95rem] font-semibold transition-colors disabled:opacity-50";
 const BTN_OUTLINE = `${BTN} border border-line text-ink hover:border-pine/40 hover:bg-pine/5 dark:border-mist/15 dark:text-mist dark:hover:bg-mist/10`;
@@ -128,7 +128,6 @@ export default function AdminBookingsPage() {
 
   function saveNote(bookingId: string, text: string) {
     return (async () => {
-      // Upsert by hand: update when a row exists, otherwise insert.
       const { data: existing, error } = await supabase
         .from("session_notes")
         .select("id")
@@ -461,8 +460,7 @@ function NoticeText({ notice }: { notice: Notice }) {
   );
 }
 
-// Cancel / mark completed / resend confirmation. Cancelling asks for a second
-// click instead of a browser confirm() dialog.
+// Cancelling asks for a second click instead of a confirm() dialog.
 function BookingActions({
   booking: b,
   onStatusChanged,
@@ -648,7 +646,6 @@ function MessageThread({ bookingId }: { bookingId: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookingId]);
 
-  // Keep the newest message in view.
   const count = messages?.length ?? 0;
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
@@ -725,9 +722,8 @@ function MessageThread({ bookingId }: { bookingId: string }) {
   );
 }
 
-// GDPR tools for this booking's patient: download everything stored about
-// them (access / portability), or erase them for good (erasure). Erasing
-// removes all of the patient's bookings, so their email must be typed first.
+// GDPR export and erasure for this patient. Erasing removes all their bookings,
+// so their email must be typed first.
 function PatientDataActions({ patient, onDeleted }: { patient: Patient; onDeleted: () => void }) {
   const t = useTranslations("admin.bookings.gdpr");
   const [confirmEmail, setConfirmEmail] = useState("");

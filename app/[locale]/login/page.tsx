@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { ArrowRight, Mail, MailCheck } from "lucide-react";
 
-// Passwordless sign-in for patients: they get a one-time link by email.
 export default function LoginPage() {
   return (
     <Suspense fallback={null}>
@@ -27,8 +26,7 @@ function LoginPageContent() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setSending(true);
-    // Always shows the same message, whether or not the email exists,
-    // so nobody can use this form to find out who is a patient.
+    // Same message whether or not the email exists, so the form can't reveal patients.
     await fetch("/api/auth/patient/request-link", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

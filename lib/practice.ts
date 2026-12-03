@@ -1,5 +1,4 @@
-// Practice details in one place (used by the legal pages, contact page, emails).
-// Update when the business is registered.
+// Practice details shared by the legal pages, contact page and emails.
 export const PRACTICE = {
   name: "Filloreta Bokshi",
   roleSq: "psikologe",

@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "A valid email is required" }, { status: 400 });
     }
 
-    // Limit per IP and per email address, so the form can't be used to spam someone's inbox.
+    // Per IP and per email, so the form can't spam someone's inbox.
     const ip = clientIp(req.headers);
     if (!(await rateLimit(`login-ip:${ip}`, 10, 60 * 60 * 1000)) || !(await rateLimit(`login-email:${email}`, 3, 15 * 60 * 1000))) {
       return NextResponse.json({ error: "Too many requests" }, { status: 429 });
@@ -45,8 +45,7 @@ export async function POST(req: NextRequest) {
       .maybeSingle();
     if (lookupError) throw lookupError;
 
-    // Always respond with success even if no account exists — avoids
-    // leaking which emails have booked before to anyone probing the form.
+    // Same answer whether or not the email exists, so the form can't reveal patients.
     if (!patient) {
       return NextResponse.json({ ok: true });
     }
@@ -60,14 +59,12 @@ export async function POST(req: NextRequest) {
 
     await supabaseAdmin.from("patients").update({ has_account: true }).eq("id", patient.id);
 
-    // Housekeeping: drop login tokens that expired more than a day ago.
     await supabaseAdmin
       .from("patient_login_tokens")
       .delete()
       .lt("expires_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
 
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
-    // Opens a confirm page; the patient's click there signs in (see login/confirm/page.tsx).
     const loginUrl = `${siteUrl}/${loc}/login/confirm?token=${token.id}`;
     const t = copy[loc];
 

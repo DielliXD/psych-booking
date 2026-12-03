@@ -2,22 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// The hero's breathing figure.
-//
-// Animation: "[BB] Brick breathing" by dia rt (LottieFiles, Lottie Simple
-// License), recoloured to the Shprehu palette and pre-rendered to a short
-// looping video (public/animations/breathing.mp4, ~100 KB, 8 s = one calm
-// breath: 0–4 s breathe in, 4–8 s breathe out).
-//
-// Why a video and not the Lottie player: the player had to build and
-// redraw an SVG with JavaScript 60 times a second, which kept phones busy
-// and slowed the first load. The browser plays a video on the GPU with no
-// JavaScript at all.
-//
-// - The poster (one still frame, ~8 KB) shows instantly, before the video loads.
-// - Playback pauses whenever the figure is scrolled out of view.
-// - With "reduce motion" on, it stays on the still frame.
-// The "Breathe in… / Breathe out…" caption follows the video's own clock.
+// Hero breathing figure: "[BB] Brick breathing" by dia rt (LottieFiles, Lottie Simple
+// License), recoloured and pre-rendered to an 8 s video (4 s in, 4 s out). A video
+// plays on the GPU with no JavaScript, unlike the Lottie player. It pauses out of
+// view, stays still with reduced motion, and the caption follows the video's clock.
 
 const BREATH_SECONDS = 8;
 type Phase = "in" | "out";
@@ -45,7 +33,6 @@ export function BreathingFigure({
     };
     video.addEventListener("timeupdate", onTime);
 
-    // Only play while visible (saves battery on phones)
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) video.play().catch(() => undefined);
       else video.pause();

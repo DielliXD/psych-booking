@@ -1,6 +1,4 @@
-// Brand mark: a speech bubble with sound waves coming out of it —
-// "Shprehu" / "Tell Me": a place to say what you carry.
-// Same drawing as app/icon.svg (favicon); keep the two in sync.
+// Speech bubble with sound waves. Same drawing as app/icon.svg; keep them in sync.
 export function Logo({ size = 36 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true" className="shrink-0">

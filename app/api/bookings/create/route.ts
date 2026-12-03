@@ -9,9 +9,7 @@ import { PRIVACY_LAST_UPDATED as PRIVACY_POLICY_VERSION } from "@/content/legal"
 
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
 
-// Anti-abuse limits. Without them a bot could book every open slot (blocking
-// real clients) and send confirmation emails to any address. Generous enough
-// that a real person — even one booking for a partner too — never meets them.
+// Anti-abuse limits, generous enough that a real person never meets them.
 const HOUR = 60 * 60 * 1000;
 const MAX_PER_IP_PER_HOUR = 5;
 const MAX_PER_EMAIL_PER_DAY = 3;
@@ -47,7 +45,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid details" }, { status: 400 });
     }
 
-    // Counted only for well-formed requests, so a typo never uses up a try.
     if (
       !(await rateLimit(`booking-ip:${clientIp(req.headers)}`, MAX_PER_IP_PER_HOUR, HOUR)) ||
       !(await rateLimit(`booking-email:${email}`, MAX_PER_EMAIL_PER_DAY, 24 * HOUR))
@@ -60,14 +57,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "SLOT_TAKEN" }, { status: 409 });
     }
 
-    // Find or create the patient by (lowercased) email — one patient per email.
     const findPatient = () => supabaseAdmin.from("patients").select("id").eq("email", email).maybeSingle();
     const { data: existingPatient, error: findError } = await findPatient();
     if (findError) throw findError;
 
     let patientId = existingPatient?.id;
 
-    // One email can't hold more than a few future sessions at once.
     if (patientId) {
       const { count, error: countError } = await supabaseAdmin
         .from("bookings")
@@ -99,10 +94,8 @@ export async function POST(req: NextRequest) {
       if (!patientId) throw new Error("Could not create or find patient");
     }
 
-    // date/time are clinic time (e.g. Kosovo), not server time (UTC on Vercel)
     const scheduledAt = clinicTimeToUtc(date, time).toISOString();
 
-    // Auto-attach her recurring Zoom/Meet link for video sessions
     let meetingLink: string | null = null;
     if (format === "video") {
       const { data: psychologist } = await supabaseAdmin
@@ -138,8 +131,7 @@ export async function POST(req: NextRequest) {
       throw bookingError;
     }
 
-    // Confirmation email is sent here, server-side, instead of the browser
-    // calling a separate public endpoint. A failed email must not fail the booking.
+    // A failed email must not fail the booking.
     try {
       const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? req.nextUrl.origin;
       await sendBookingConfirmation(booking.id, siteUrl);
@@ -147,7 +139,7 @@ export async function POST(req: NextRequest) {
       console.error("Booking saved, but confirmation email failed:", emailErr);
     }
 
-    // Only return what the booking page needs — not the private cancel_token etc.
+    // Never return the private cancel_token.
     return NextResponse.json({ booking: { id: booking.id } });
   } catch (err) {
     console.error("Booking creation failed:", err);

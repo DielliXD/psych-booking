@@ -3,12 +3,8 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { requireAdmin } from "@/lib/requireAdmin";
 import { UUID_RE } from "@/lib/patientAuth";
 
-// GET /api/admin/patients/:id/export — admin only.
-// Everything stored about one patient, as a JSON file, for a GDPR access or
-// portability request (art. 15 / 20): profile, bookings (with consent
-// record), messages and session notes. The therapist reviews it before
-// sending it on — session notes may be withheld where the law allows.
-// The private manage-link token is left out: it's a key, not information.
+// Admin only. Everything stored about one patient as JSON, for a GDPR access or
+// portability request (art. 15/20). The manage-link token is left out: it's a key, not data.
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
   if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

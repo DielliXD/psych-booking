@@ -1,20 +1,13 @@
 import type { Config } from "tailwindcss";
 import defaultTheme from "tailwindcss/defaultTheme";
 
-// "Frymë" design system for Shprehu / Tell Me.
-//
-// The original token NAMES are kept (linen, pine, clay, ink, charcoalGreen,
-// mist, sage) so every existing page picks up the new look at once; their
-// VALUES are the new palette. New names (night, apricot, mint, teal, stone)
-// are for the redesigned components.
-// All text/background pairs used in the app meet WCAG AA (4.5:1).
+// "Frymë" design system. Old token names (linen, pine, sage…) keep the new values, so older
+// pages pick up the palette. All text/background pairs meet WCAG AA.
 const config: Config = {
   darkMode: "class",
   content: ["./app/**/*.{js,ts,jsx,tsx,mdx}", "./components/**/*.{js,ts,jsx,tsx,mdx}"],
   theme: {
-    // Declared here (not under extend) so `xs` sorts BEFORE sm/md/lg in the
-    // generated CSS — under extend it was appended last and `xs:` silently
-    // overrode `md:`/`lg:` classes. `short` stays last on purpose.
+    // Not under extend, so `xs` sorts before sm/md/lg (under extend it overrode md:/lg:).
     screens: {
       xs: "400px", // small phones vs. regular phones
       ...defaultTheme.screens,

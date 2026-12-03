@@ -4,19 +4,15 @@ import { PageIntro } from "@/components/ui/PageIntro";
 import { CtaBand } from "@/components/ui/CtaBand";
 import { pageMetadata, type LocaleParams } from "@/lib/pageMetadata";
 
-// Path under /public once Filloreta has a portrait (e.g. "/images/filloreta.jpg").
-// Until then a calm monogram card stands in — never a "[photo]" placeholder.
+// Portrait path under /public (e.g. "/images/filloreta.jpg"). Until then a monogram card shows.
 const PORTRAIT_SRC: string | null = null;
 
-// Her real qualifications, one per line, e.g.
-//   "Master në Psikologji Klinike — Universiteti i Prishtinës"
-// The section stays hidden while this is empty, so nothing invented ever shows.
+// Her real qualifications, one per line. The section stays hidden while this is empty.
 const CREDENTIALS: { sq: string; en: string }[] = [];
 
 export const generateMetadata = ({ params: { locale } }: LocaleParams) => pageMetadata(locale, { title: "nav.about" });
 
 export default async function AboutPage({ params: { locale } }: { params: { locale: string } }) {
-  // Static rendering with next-intl
   setRequestLocale(locale);
   const [t, tHome] = await Promise.all([getTranslations("about"), getTranslations("home")]);
   const topics = tHome("topics").split("|");

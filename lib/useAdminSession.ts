@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
 
-// The admin panel's login state. A Supabase session alone is not enough:
-// the user must also be in admin_users (checked by the is_admin() database
-// function, migration 009). Anyone else is signed out straight away.
-// The data itself is protected by RLS either way; this keeps the UI honest.
+// Admin login state. A session alone isn't enough: is_admin() must be true
+// (migration 009), otherwise the user is signed out.
 export function useAdminSession() {
   const [session, setSession] = useState<Session | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);

@@ -63,7 +63,6 @@ export default async function DashboardPage({ params: { locale } }: { params: { 
   const now = new Date();
   const all = (bookings as BookingRow[]) ?? [];
   const upcoming = all.filter((b) => new Date(b.scheduled_at) >= now && b.status !== "cancelled");
-  // Most recent first for history
   const past = all.filter((b) => new Date(b.scheduled_at) < now || b.status === "cancelled").reverse();
   const [next, ...later] = upcoming;
   const firstName = patient?.name?.trim().split(/\s+/)[0];
@@ -166,8 +165,7 @@ function BookingGroup({
           const { weekday, day, month } = dateParts(date, locale);
           const Icon = FORMAT_ICON[b.format] ?? Video;
           const cancelled = b.status === "cancelled";
-          // Old sessions stay in the list, but their private link no longer
-          // opens (lib/manageLink.ts), so they aren't clickable.
+          // Old sessions' private links no longer open (lib/manageLink.ts), so they aren't clickable.
           const linkExpired = isManageLinkExpired(b.scheduled_at);
           const rowClass = "flex items-center gap-4 rounded-2xl border border-line bg-white p-3 pr-4 sm:p-4 dark:border-mist/10 dark:bg-mist/[0.03]";
           const content = (

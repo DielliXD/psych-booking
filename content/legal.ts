@@ -1,14 +1,6 @@
-// Privacy Policy and Terms of Use content, in Albanian and English.
-//
-// ⚠️ This is a solid starting point written against Kosovo's Law No. 06/L-082
-// on the Protection of Personal Data (which follows the EU GDPR), but it is
-// not legal advice. Have a lawyer or the Information and Privacy Agency
-// review it before the site is used with real patients.
-//
-// Practice details live in one place — update PRACTICE when the business is
-// registered (add the business name and registration number) and bump
-// the matching date (LAST_UPDATED for terms, PRIVACY_LAST_UPDATED for privacy)
-// whenever the text changes.
+// Privacy Policy and Terms of Use (sq + en), written against Kosovo's Law 06/L-082 (GDPR-based).
+// ⚠️ Not legal advice: have a lawyer or the Information and Privacy Agency review it.
+// Bump LAST_UPDATED / PRIVACY_LAST_UPDATED whenever the text changes.
 
 import { PRACTICE } from "@/lib/practice";
 export { PRACTICE };

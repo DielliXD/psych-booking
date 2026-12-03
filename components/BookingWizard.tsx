@@ -22,10 +22,8 @@ import { DATE_RE, TIME_RE, formatDateLabel } from "@/lib/timezone";
 import { SlotPicker, useAvailability, type Day } from "@/components/booking/SlotPicker";
 import type { Prices } from "@/lib/prices";
 
-// Booking flow, 4 steps + success:
-//   1 Time → 2 Session (type + format) → 3 Details → 4 Confirm → done
-// Time comes first: most people decide by when they're free, and links from
-// the home page ("see all times", a specific time) land straight on it.
+// Booking flow: Time → Session → Details → Confirm → done. Time comes first because
+// most people decide by when they're free, and home page links land on it.
 
 type SessionType = "individual" | "couples";
 type Format = "video" | "chat" | "async";
@@ -50,8 +48,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const FORMAT_ICON: Record<Format, LucideIcon> = { video: Video, chat: MessageCircle, async: Mail };
 
-// Keep a pre-picked date/time (from the home page) only if still free;
-// otherwise start on the first day that has times.
+// Keep a pre-picked date/time only if still free; otherwise start on the first day with times.
 function pickDay(list: Day[] | null | undefined, date: string | null, time: string | null) {
   if (!list) return { date, time };
   const picked = list.find((d) => d.date === date && d.slots.length);
@@ -68,15 +65,11 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
   const topRef = useRef<HTMLDivElement>(null);
 
   const [step, setStep] = useState<Step>(1);
-  // Coming from the home page with ?date=…&time=… → those start pre-picked.
-  // They're checked against live availability once it loads.
   const [data, setData] = useState<BookingData>(() => {
     const date = searchParams.get("date");
     const time = searchParams.get("time");
     const validDate = date && DATE_RE.test(date) ? date : null;
-    // When the calendar came from the server, pick the day right away (same
-    // rule as applyDays), so the first paint already shows the times and
-    // nothing jumps after hydration (CLS).
+    // With a server-loaded calendar, pick the day now so the first paint shows times (no CLS).
     const picked = pickDay(initialDays, validDate, validDate && time && TIME_RE.test(time) ? time : null);
     return {
       sessionType: null,
@@ -97,7 +90,6 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
 
   const update: Update = useCallback((key, value) => setData((prev) => ({ ...prev, [key]: value })), []);
 
-  // Calendar loaded in the browser (fallback): same rule as on first render.
   const applyDays = useCallback((list: Day[]) => {
     setData((prev) => ({ ...prev, ...pickDay(list, prev.date, prev.time) }));
   }, []);
@@ -108,8 +100,7 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
   }, [load, applyDays]);
 
   useEffect(() => {
-    // The booking page normally renders with the calendar already loaded on
-    // the server (and the day already picked); fetch here only if it didn't.
+    // Fetch only if the server didn't send the calendar.
     if (!initialDays) loadDays();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once on mount
   }, []);
@@ -126,7 +117,6 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
   function goTo(next: Step) {
     setError(null);
     setStep(next);
-    // Bring the new step into view (matters on phones, where the old step was scrolled)
     requestAnimationFrame(() => {
       const top = topRef.current;
       if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -181,7 +171,6 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
     step === 4
       ? { label: submitting ? t("submitting") : t("confirm"), onClick: submit, disabled: submitting, icon: Check }
       : { label: t("next"), onClick: () => goTo((step + 1) as Step), disabled: !canAdvance, icon: ArrowRight };
-  // The bottom bar on phones has less room
   const primaryShort = step === 4 && !submitting ? { ...primary, label: t("confirmShort") } : primary;
 
   if (step === 5) {
@@ -297,7 +286,7 @@ export function BookingWizard({ prices, initialDays }: { prices: Prices; initial
   );
 }
 
-/* ───────────────────────── Shared bits ───────────────────────── */
+// Shared bits
 
 function PrimaryButton({
   label,
@@ -402,8 +391,7 @@ function StepHeading({ title, subtitle }: { title: string; subtitle?: string }) 
   );
 }
 
-
-/* ───────────────────────── Step 2 · Session ───────────────────────── */
+// Step 2 · Session
 
 function Choice({
   selected,
@@ -504,7 +492,7 @@ function StepSession({ data, update, prices }: { data: BookingData; update: Upda
   );
 }
 
-/* ───────────────────────── Step 3 · Details ───────────────────────── */
+// Step 3 · Details
 
 function StepDetails({ data, update }: { data: BookingData; update: Update }) {
   const t = useTranslations("booking.step4");
@@ -635,7 +623,7 @@ function CheckRow({
   );
 }
 
-/* ───────────────────────── Step 4 · Confirm ───────────────────────── */
+// Step 4 · Confirm
 
 function StepConfirm({ data, price, onEdit }: { data: BookingData; price: string | null; onEdit: (s: Step) => void }) {
   const t = useTranslations("booking");
@@ -693,7 +681,7 @@ function StepConfirm({ data, price, onEdit }: { data: BookingData; price: string
   );
 }
 
-/* ───────────────────────── Done ───────────────────────── */
+// Done
 
 function Success({ data, price }: { data: BookingData; price: string | null }) {
   const t = useTranslations("booking");

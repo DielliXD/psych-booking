@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-// The dark "next step" band used at the end of content pages.
 export function CtaBand({ title, text, href, button }: { title: string; text: string; href: string; button: string }) {
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-night dark:bg-mist/[0.07] dark:ring-1 dark:ring-inset dark:ring-mist/10 px-5 py-12 text-mist xs:px-6 sm:px-12 sm:py-14 lg:px-16">

@@ -8,9 +8,7 @@ import { ArrowRight, CalendarClock, Check, ChevronLeft, Mail, MessageCircle, Sen
 import { SlotPicker, useAvailability } from "@/components/booking/SlotPicker";
 import { formatClinicDateTime, formatDateLabel, utcToClinic } from "@/lib/timezone";
 
-// The page behind the link in every booking email: see the session,
-// reschedule it, cancel it, and (for chat / message sessions) talk.
-// No login — the unguessable token in the URL is the key.
+// The page behind the link in every booking email. No login: the unguessable token is the key.
 
 interface BookingDetail {
   id: string;
@@ -51,7 +49,7 @@ export default function ManageBookingPage() {
       .then((json) => alive && setBooking(json.booking))
       .catch((status) => {
         if (!alive) return;
-        // 410 = the link is older than allowed (lib/manageLink.ts)
+        // 410: the link has expired (lib/manageLink.ts)
         if (status === 410) setExpired(true);
         else setNotFound(true);
       })
@@ -287,7 +285,7 @@ export default function ManageBookingPage() {
   );
 }
 
-/* ───────────────────────── Reschedule ───────────────────────── */
+// Reschedule
 
 function Reschedule({
   token,
@@ -423,7 +421,7 @@ function Reschedule({
   );
 }
 
-/* ───────────────────────── Messages ───────────────────────── */
+// Messages
 
 interface Message {
   id: string;
@@ -449,8 +447,7 @@ function MessageThread({ token }: { token: string }) {
 
   useEffect(() => {
     loadMessages();
-    // Polling rather than websockets — the patient side deliberately doesn't
-    // use Supabase Auth, so real-time subscriptions aren't available here.
+    // Polling: the patient side doesn't use Supabase Auth, so no realtime subscriptions.
     const interval = setInterval(loadMessages, 5000);
     return () => clearInterval(interval);
   }, [loadMessages]);
@@ -467,7 +464,7 @@ function MessageThread({ token }: { token: string }) {
         body: JSON.stringify({ content: draft }),
       });
       if (res.ok) {
-        setDraft(""); // only clear what was really sent — a failed message stays in the box
+        setDraft(""); // a failed message stays in the box
         loadMessages();
       } else {
         const json = await res.json().catch(() => ({}));
@@ -531,7 +528,7 @@ function MessageThread({ token }: { token: string }) {
   );
 }
 
-/* ───────────────────────── Small pieces ───────────────────────── */
+// Small pieces
 
 function Centered({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-xl animate-fadeUp px-page py-14 text-center sm:py-24">{children}</div>;

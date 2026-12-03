@@ -108,7 +108,6 @@ export default function AdminSettingsPage() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-ink/50 dark:text-mist/50 mb-1">Individual session price</label>
-            {/* Just the amount — the euro sign is shown here and added on the site */}
             <div className="relative">
               <input
                 className={`${inputClass} pr-10`}
@@ -122,7 +121,6 @@ export default function AdminSettingsPage() {
           </div>
           <div>
             <label className="block text-xs text-ink/50 dark:text-mist/50 mb-1">Couples session price</label>
-            {/* Just the amount — the euro sign is shown here and added on the site */}
             <div className="relative">
               <input
                 className={`${inputClass} pr-10`}

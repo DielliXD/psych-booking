@@ -1,5 +1,3 @@
-// Shared page opening: eyebrow, big title, short lead. Keeps every content
-// page starting the same way as the home page.
 export function PageIntro({
   eyebrow,
   title,

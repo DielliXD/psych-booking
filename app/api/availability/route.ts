@@ -5,31 +5,19 @@ import { addDays, DATE_RE, todayInClinic } from "@/lib/timezone";
 
 export const dynamic = "force-dynamic";
 
-// GET /api/availability?date=YYYY-MM-DD[&token=<cancel_token>]
-//   → { slots: ["09:00", …] } for one day (clinic time).
-//   When rescheduling, the booking's own token is passed so its current slot
-//   is not counted as "taken" by itself.
-//
-// GET /api/availability?range[&token=<cancel_token>]
-//   → { days: [{ date, slots }, …] } — every day of the booking window
-//   (tomorrow … +14 days), including days with no open times. Used by the
-//   booking calendar so it can show "5 free" / "closed" on each day.
-//
-// GET /api/availability?next=3
-//   → { days: [{ date, slots }, …] } — the next N days (starting tomorrow,
-//   like the booking calendar) that have at least one open time. Used by the
-//   home page so it needs one request instead of one per day.
-//
-// Only times are returned — never who booked what — so this is safe to expose.
+// GET ?date=YYYY-MM-DD → { slots } for one day.
+// GET ?range → { days } for the whole booking window (the booking calendar).
+// GET ?next=3 → { days } for the next N days with open times (home page).
+// &token=<cancel_token> keeps a rescheduled booking's own slot free.
+// Only times are returned, never who booked, so this is safe to expose.
 export async function GET(req: NextRequest) {
   const params = req.nextUrl.searchParams;
 
   try {
     const today = todayInClinic();
-    const firstDay = addDays(today, 1); // the calendar starts tomorrow
+    const firstDay = addDays(today, 1);
     const lastDay = addDays(today, BOOKING_WINDOW_DAYS);
 
-    // Rescheduling passes the booking's token so its own slot isn't "taken" by itself
     let ignoreBookingId: string | undefined;
     const token = params.get("token");
     if (token) {

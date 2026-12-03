@@ -4,12 +4,8 @@ import { supabaseAdmin } from "@/lib/supabaseAdmin";
 import { sendEmail } from "@/lib/mailer";
 import { buildReminderEmail } from "@/lib/email";
 
-// Called on a schedule (e.g. Vercel Cron, once an hour) to send a reminder
-// email to anyone whose confirmed session is ~24 hours away. Protected by
-// a shared secret so randoms on the internet can't trigger it or spam it.
-// True only if the request carries exactly "Bearer <CRON_SECRET>".
-// A missing or short secret refuses everything: before, an unset secret
-// turned the check into `=== "Bearer undefined"`, which anyone could send.
+// Sends the reminder email ~24 hours before each confirmed session.
+// Requires exactly "Bearer <CRON_SECRET>"; a missing or short secret refuses everything.
 function isCronRequest(req: NextRequest): boolean {
   const secret = process.env.CRON_SECRET ?? "";
   if (secret.length < 16) {

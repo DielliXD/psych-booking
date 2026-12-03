@@ -6,15 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { locales, localeNames, type Locale } from "@/i18n/config";
 import { clearLanguageSwitch, markLanguageSwitch } from "@/lib/langSwitch";
 
-// Segmented control with a sliding "thumb".
-//
-// Tapping a language first slides the thumb across (so the tap feels
-// answered immediately), THEN navigates to the same page in that language.
-//
-// size "md": compact SQ / EN pill for the desktop header (40px)
-// size "lg": full-width control for the mobile drawer — 52px tall, 48px on
-//            short landscape screens, always the same height as the Book
-//            button beside/below it so the two read as a pair.
+// Segmented control with a sliding thumb: the thumb moves first, then the page navigates.
+// "md": compact pill for the desktop header. "lg": full width in the drawer, same height
+// as the Book button beside it.
 const SLIDE_MS = 300; // thumb slide
 const FADE_OUT_AT = 120; // start fading page text while the thumb is moving
 const SAFETY_MS = 4000; // never leave the page faded if navigation fails
@@ -25,8 +19,7 @@ export function LanguageSwitcher({ size = "md" }: { size?: "md" | "lg" }) {
   const activeLocale = useLocale() as Locale;
   const t = useTranslations("language");
 
-  // What the thumb shows. Moves instantly on tap; snaps back to the real
-  // locale if it changes some other way (back button, etc.).
+  // Moves instantly on tap; snaps back if the locale changes another way (back button).
   const [shown, setShown] = useState<Locale>(activeLocale);
   useEffect(() => setShown(activeLocale), [activeLocale]);
 
@@ -37,7 +30,6 @@ export function LanguageSwitcher({ size = "md" }: { size?: "md" | "lg" }) {
     setShown(locale);
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const go = () => {
-      // "lg" lives in the mobile drawer → keep the drawer open across the switch
       markLanguageSwitch(lg ? "menu" : "page");
       const segments = pathname.split("/");
       segments[1] = locale;

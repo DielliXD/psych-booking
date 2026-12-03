@@ -6,13 +6,11 @@ import { CtaBand } from "@/components/ui/CtaBand";
 import { getCancellationPolicy, getPrices } from "@/lib/prices";
 import { pageMetadata, type LocaleParams } from "@/lib/pageMetadata";
 
-// Prices and the cancellation policy come from the admin settings.
 export const revalidate = 60;
 
 export const generateMetadata = ({ params: { locale } }: LocaleParams) => pageMetadata(locale, { title: "nav.services", description: "services.lead" });
 
 export default async function ServicesPage({ params: { locale } }: { params: { locale: string } }) {
-  // Static rendering with next-intl
   setRequestLocale(locale);
   const [t, prices, policy] = await Promise.all([getTranslations("services"), getPrices(), getCancellationPolicy()]);
 

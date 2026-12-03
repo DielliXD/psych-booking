@@ -6,9 +6,8 @@ const loc = (value: unknown) => (value === "en" ? "en" : "sq");
 // 303 so the browser follows a POST with a plain GET.
 const redirect = (req: NextRequest, path: string) => NextResponse.redirect(new URL(path, req.url), 303);
 
-// GET /api/auth/patient/verify?token=...  — older login emails linked here.
-// It no longer signs in (an email scanner opening the link would burn the
-// token); it only sends the visitor to the confirm page with the button.
+// GET: older login emails link here. It only redirects to the confirm page,
+// so an email scanner opening the link can't burn the token.
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token") ?? "";
   const locale = loc(req.nextUrl.searchParams.get("locale"));
@@ -16,8 +15,7 @@ export async function GET(req: NextRequest) {
   return redirect(req, `/${locale}/login/confirm?token=${token}`);
 }
 
-// POST /api/auth/patient/verify  (form from /[locale]/login/confirm)
-// Consumes the single-use login token and starts a 30-day session.
+// POST (form from /[locale]/login/confirm): uses the token and starts a 30-day session.
 export async function POST(req: NextRequest) {
   const form = await req.formData().catch(() => null);
   const token = String(form?.get("token") ?? "");
@@ -26,8 +24,7 @@ export async function POST(req: NextRequest) {
 
   if (!UUID_RE.test(token)) return fail();
 
-  // Atomic "use once": only succeeds if the token is unused and not expired,
-  // so two clicks (or a leaked link) can't both log in.
+  // Atomic: only succeeds if the token is unused and not expired.
   const now = new Date().toISOString();
   const { data: consumed, error } = await supabaseAdmin
     .from("patient_login_tokens")

@@ -1,8 +1,5 @@
-// Shared rules for the patient magic-link login (server-side only).
-//
-// Flow: request-link emails a single-use token (1 hour) → verify consumes it
-// once and creates a 30-day patient_sessions row → that row's id is the
-// httpOnly cookie → logout deletes the row.
+// Server only. Patient login: a single-use emailed token (1 hour) becomes a 30-day
+// patient_sessions row whose id is the httpOnly cookie.
 
 export const LOGIN_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days

@@ -14,26 +14,19 @@ import { clearLanguageSwitch, readLanguageSwitch, usePendingLanguageSwitch } fro
 // useLayoutEffect on the client (runs before paint), plain useEffect during SSR
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-
-// Layout by width:
-//   < 640px   : logo · theme · menu button                (Book lives in the menu)
-//   640–1279  : logo · theme · Book · menu button
-//   ≥ 1280px  : logo · links · language · theme · Book    (no menu button)
-// The full nav only appears at xl: 5 links + controls overflowed a 768px
-// tablet and wrapped onto two lines at 1024px. Nothing in the bar may wrap.
+// < 640px: logo · theme · menu   640–1279: + Book   ≥ 1280: full nav, no menu.
+// The full nav waits for xl because it wrapped on tablets. Nothing in the bar may wrap.
 export function Header() {
   const t = useTranslations("nav");
   const locale = useLocale();
   const pathname = usePathname();
-  // After a language switch from the drawer, this Header is a fresh mount:
-  // start with the drawer already open and without a slide-in.
+  // After a language switch from the drawer, start with it open and without a slide-in.
   const pending = usePendingLanguageSwitch();
   const [open, setOpen] = useState(pending === "menu");
   const [instant, setInstant] = useState(pending === "menu");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Full labels in the mobile menu; the desktop bar uses short ones and skips
-  // Home (the logo already links there).
+  // The desktop bar uses short labels and skips Home (the logo links there).
   const links = [
     { href: `/${locale}`, label: t("home"), short: "" },
     { href: `/${locale}/about`, label: t("about"), short: t("about") },
@@ -49,14 +42,9 @@ export function Header() {
     menuButtonRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // ---- Finishing a language switch ----
-  // Runs before the browser paints the new language:
-  //   1. hide page text (body[data-lang-switch], CSS in globals.css),
-  //   2. two frames later reveal it → it fades in,
-  //   3. if the switch came from the drawer, the drawer simply STAYS OPEN in
-  //      the new language — the visitor closes it when they're ready.
-  // The note is only cleared once everything has finished, so React running
-  // effects twice in development (Strict Mode) can't cut the sequence short.
+  // Finishing a language switch, before paint: hide the page text, reveal it two frames
+  // later so it fades in, and keep the drawer open if the switch came from it. The note is
+  // cleared only at the end, so Strict Mode's double effects can't cut it short.
   useIsoLayoutEffect(() => {
     const source = readLanguageSwitch();
     if (!source) return;
@@ -77,9 +65,7 @@ export function Header() {
     };
   }, [locale]);
 
-  // Close the drawer when going to another PAGE (a language change keeps the
-  // same page, so it doesn't count), and if the window grows to desktop width
-  // (e.g. rotating a tablet) where the full nav takes over.
+  // Close the drawer on a page change (not a language change) or when the window reaches desktop width.
   const pageKey = pathname?.split("/").slice(2).join("/") ?? "";
   const lastPageKey = useRef(pageKey);
   useEffect(() => {

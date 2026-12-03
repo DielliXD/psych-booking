@@ -41,7 +41,6 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
       return NextResponse.json({ error: "SLOT_TAKEN" }, { status: 409 });
     }
 
-    // date/time are clinic time, converted to the real UTC instant for storage
     const newScheduledAt = clinicTimeToUtc(date, time).toISOString();
 
     const { error: updateError } = await supabaseAdmin
@@ -53,14 +52,13 @@ export async function POST(req: NextRequest, { params }: { params: { token: stri
       .eq("id", booking.id);
 
     if (updateError) {
-      // Partial unique index violation — someone else already holds that slot
+      // Partial unique index: someone else holds that slot.
       if ((updateError as any).code === "23505") {
         return NextResponse.json({ error: "SLOT_TAKEN" }, { status: 409 });
       }
       throw updateError;
     }
 
-    // Best-effort updated confirmation email
     try {
       const patient = Array.isArray(booking.patients) ? booking.patients[0] : booking.patients;
       if (patient?.email) {

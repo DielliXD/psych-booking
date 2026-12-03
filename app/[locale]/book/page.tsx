@@ -10,9 +10,8 @@ export const dynamic = "force-dynamic";
 
 export const generateMetadata = ({ params: { locale } }: LocaleParams) => pageMetadata(locale, { title: "booking.title" });
 
-// The page shell is sent straight away; the calendar arrives in the same
-// response as soon as availability is read (streaming), so the browser
-// never has to load JavaScript first and then ask for the times.
+// The shell is sent at once and the calendar streams into the same response,
+// so the browser doesn't load JS first and then ask for times.
 export default function BookPage({ params: { locale } }: { params: { locale: string } }) {
   setRequestLocale(locale);
   return (
@@ -22,8 +21,7 @@ export default function BookPage({ params: { locale } }: { params: { locale: str
   );
 }
 
-// If the database is slow, don't hold the page: after 2.5 s the calendar
-// loads in the browser instead (the wizard fetches it itself).
+// If the database is slow, after 2.5 s the wizard loads the calendar itself.
 function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
   return Promise.race([promise.catch(() => fallback), new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
 }

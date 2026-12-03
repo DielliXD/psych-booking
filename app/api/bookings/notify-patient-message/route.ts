@@ -4,18 +4,14 @@ import { sendEmail } from "@/lib/mailer";
 import { buildNewMessageEmail } from "@/lib/email";
 import { requireAdmin } from "@/lib/requireAdmin";
 
-// Called from the admin panel after she sends a chat message, to email
-// the patient so they know to come check it (messages are polling-based,
-// not push notifications, so without this the patient would never know).
-// Admin-only: without this check anyone could send a patient an email that
-// looks like it came from their therapist.
+// Admin only: emails the patient that the therapist replied. Without the check,
+// anyone could send an email that looks like it came from their therapist.
 export async function POST(req: NextRequest) {
   if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    // Only the booking id: the message text never goes into the email (health data).
     const { bookingId } = await req.json();
     if (!bookingId) {
       return NextResponse.json({ error: "bookingId is required" }, { status: 400 });

@@ -1,14 +1,8 @@
 import type { NextRequest } from "next/server";
 import { supabaseAdmin } from "./supabaseAdmin";
 
-// SERVER-SIDE ONLY. Checks that a request comes from a real admin.
-//
-// The admin panel sends its Supabase session token as
-//   Authorization: Bearer <access_token>
-// (see lib/adminFetch.ts). We ask Supabase Auth who that token belongs to,
-// then require that user to be listed in admin_users
-// (supabase/migration_009_admin_only.sql). Being logged in is not enough:
-// any Auth user that isn't in admin_users is refused.
+// Server only. Checks the Bearer token with Supabase Auth, then requires the user
+// to be in admin_users (migration 009). Being logged in alone is not enough.
 export async function requireAdmin(req: NextRequest): Promise<boolean> {
   const header = req.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice("Bearer ".length).trim() : "";

@@ -18,16 +18,13 @@ export default function AdminLoginPage() {
     e.preventDefault();
     setSending(true);
     setError(null);
-    // shouldCreateUser: false → a link goes only to an account that already
-    // exists; typing a new email never creates an Auth user. Even then,
-    // admin access needs a row in admin_users (migration 009).
+    // shouldCreateUser: false, so a new email never creates an Auth user.
     const { error } = await supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: `${window.location.origin}/admin/today`, shouldCreateUser: false },
     });
     setSending(false);
-    // Unknown emails get the same answer as known ones, so the form can't be
-    // used to find out which address is the admin's. Only rate limits show.
+    // Unknown emails get the same answer, so the form can't reveal the admin's address.
     if (error && error.status === 429) setError(t("tooMany"));
     else setSent(true);
   }

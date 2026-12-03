@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-// Per-page <title> and description. The layout's template turns the title
-// into "Rreth Meje · Shprehu" / "About · Tell Me".
-//
-// title / description are "namespace.key" paths in messages/*.json.
-// noindex: private pages (booking links, dashboard, login) stay out of search.
+// Per-page <title> and description ("namespace.key" paths in messages/*.json).
+// noindex keeps private pages out of search.
 export async function pageMetadata(
   locale: string,
   { title, description, noindex = false }: { title: string; description?: string; noindex?: boolean },

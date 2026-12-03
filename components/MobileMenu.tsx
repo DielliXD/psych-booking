@@ -14,21 +14,10 @@ interface MenuLink {
   label: string;
 }
 
-// Short screens (landscape phones, ≤500px tall) get a denser layout via the
-// `short:` variant so all links fit without scrolling where possible.
-//
-// Side drawer for phones and tablets. Slides in from the right over a dimmed,
-// blurred page. Closes on: the ✕ button, tapping the backdrop, Escape, or
-// picking a link. While open it traps keyboard focus and locks page scroll.
-//
-// Rendered through a portal into <body>: the sticky header uses
-// backdrop-filter, which would otherwise trap position:fixed children inside
-// the header's box.
-// Motion: iOS-style easing (fast start, long gentle settle). Both directions
-// are unhurried; closing eases out with a softer curve so it glides away
-// instead of snapping shut.
-// Only transform + opacity are animated (GPU-friendly); the backdrop has no
-// blur because animating over backdrop-filter stutters on iPhones.
+// Side drawer for phones and tablets. Closes on ✕, backdrop, Escape or a link; traps
+// focus and locks scroll while open. Rendered in a portal because the header's
+// backdrop-filter would trap position:fixed children. Only transform and opacity
+// animate; the backdrop has no blur because that stutters on iPhones.
 const EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 const EASE_CLOSE = "cubic-bezier(0.4, 0, 0.2, 1)";
 const OPEN_MS = 480;
@@ -52,20 +41,16 @@ export function MobileMenu({
   const locale = useLocale();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // Available on the very first render after a client-side remount (no
-  // blank frame when the page re-renders in another language).
   const mounted = useIsClient();
 
   useEffect(() => {
     if (!open) return;
-    // Lock page scroll. On tablets/desktop browsers with a visible scrollbar,
-    // pad the body by the scrollbar's width so the page doesn't jump sideways.
+    // Lock scroll, padding by the scrollbar width so the page doesn't jump sideways.
     const prevOverflow = document.body.style.overflow;
     const prevPadding = document.body.style.paddingRight;
     const scrollbar = window.innerWidth - document.documentElement.clientWidth;
     document.body.style.overflow = "hidden";
     if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
-    // Focus the close button once the slide-in has started
     const focusTimer = window.setTimeout(() => closeRef.current?.focus({ preventScroll: true }), instant ? 0 : 120);
 
     const onKey = (e: KeyboardEvent) => {
@@ -74,7 +59,6 @@ export function MobileMenu({
         onClose();
         return;
       }
-      // Keep Tab inside the drawer
       if (e.key === "Tab" && panelRef.current) {
         const focusables = panelRef.current.querySelectorAll<HTMLElement>("a[href], button:not([disabled])");
         if (!focusables.length) return;

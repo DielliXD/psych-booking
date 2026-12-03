@@ -7,9 +7,7 @@ import { clientIp, rateLimit } from "@/lib/rateLimit";
 const PSYCHOLOGIST_ID = process.env.NEXT_PUBLIC_PSYCHOLOGIST_ID ?? "";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// POST /api/contact — emails the contact form to the psychologist's
-// notification email (set in /admin/settings). Reply-To is the visitor,
-// so she can answer straight from her inbox.
+// Emails the contact form to the notification address from the admin; Reply-To is the visitor.
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
@@ -26,7 +24,6 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Invalid input" }, { status: 400 });
   }
 
-  // 5 messages per hour per IP
   if (!(await rateLimit(`contact:${clientIp(req.headers)}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many messages" }, { status: 429 });
   }

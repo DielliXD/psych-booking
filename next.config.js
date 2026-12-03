@@ -1,10 +1,8 @@
 const os = require("os");
 const withNextIntl = require("next-intl/plugin")();
 
-// Dev only: let phones/tablets on the same Wi-Fi load the dev server
-// (npm run dev -- -H 0.0.0.0). Allows this computer's own LAN addresses,
-// detected automatically, plus any extra hosts in DEV_ORIGINS
-// (comma-separated). Has no effect on production builds.
+// Dev only: lets devices on the same Wi-Fi load the dev server (this machine's LAN
+// addresses plus DEV_ORIGINS).
 function lanAddresses() {
   return Object.values(os.networkInterfaces())
     .flat()
@@ -12,8 +10,6 @@ function lanAddresses() {
     .map((iface) => iface.address);
 }
 
-// Security headers for every response.
-// The only outside origin the browser talks to is Supabase (admin panel).
 const supabaseOrigin = (() => {
   try {
     return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").origin;
@@ -23,11 +19,8 @@ const supabaseOrigin = (() => {
 })();
 const isDev = process.env.NODE_ENV !== "production";
 
-// Content-Security-Policy: what the page may load and where it may send data.
-// 'unsafe-inline' for scripts is needed by Next.js's inline bootstrap and the
-// theme script while pages are static (nonces would force every page dynamic).
-// The parts that matter most still hold: no third-party scripts, nothing can
-// frame the site, forms and connections only go to us and Supabase.
+// 'unsafe-inline' scripts are needed by Next's inline bootstrap and the theme script while
+// pages are static (nonces would make every page dynamic).
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,

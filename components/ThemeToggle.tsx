@@ -8,7 +8,7 @@ import { useTranslations } from "next-intl";
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
   const t = useTranslations("theme");
-  // Avoid hydration mismatch: only render the real icon after mount
+  // Render the real icon only after mount to avoid a hydration mismatch.
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 

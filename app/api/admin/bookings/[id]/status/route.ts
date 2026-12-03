@@ -7,9 +7,7 @@ import { buildCancellationEmail } from "@/lib/email";
 const ALLOWED = ["confirmed", "completed", "cancelled"] as const;
 type Status = (typeof ALLOWED)[number];
 
-// POST /api/admin/bookings/:id/status   { status: "cancelled" | "completed" | "confirmed" }
-// Admin-only. Cancelling emails the patient; the slot frees up automatically
-// because availability ignores cancelled bookings.
+// Admin only. Cancelling emails the patient; availability ignores cancelled bookings.
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
   if (!(await requireAdmin(req))) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -34,8 +32,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ ok: true, status });
   }
 
-  // Business rules: can't complete a future session; can't un-cancel (the slot
-  // may already be taken by someone else).
+  // A future session can't be completed, and a cancelled one can't be revived (the slot may be taken).
   const isFuture = new Date(booking.scheduled_at) > new Date();
   if (status === "completed" && isFuture) {
     return NextResponse.json({ error: "A future session can't be marked completed" }, { status: 400 });
@@ -50,7 +47,6 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
     return NextResponse.json({ error: "Failed to update" }, { status: 500 });
   }
 
-  // Let the patient know when the therapist cancels an upcoming session.
   let patientNotified = false;
   if (status === "cancelled" && isFuture) {
     try {

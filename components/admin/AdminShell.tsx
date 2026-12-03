@@ -11,9 +11,7 @@ import { Logo } from "@/components/Logo";
 import { useAdminSession } from "@/lib/useAdminSession";
 import { supabase } from "@/lib/supabase";
 
-// The admin panel's frame (Albanian only): text + theme providers, the login gate, the
-// top bar, and the navigation (in the top bar from md up, as a bottom tab
-// bar on phones so every section is one thumb-tap away).
+// Admin frame: providers, login gate, top bar, and navigation (a bottom tab bar on phones).
 export function AdminShell({
   messages,
   children,

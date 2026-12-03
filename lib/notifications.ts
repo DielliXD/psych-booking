@@ -1,13 +1,9 @@
-// SERVER-SIDE ONLY. Shared email-sending helpers used by API routes.
+// Server only.
 import { supabaseAdmin } from "./supabaseAdmin";
 import { buildConfirmationEmail } from "./email";
 import { sendEmail } from "./mailer";
 
-/**
- * Sends the "your session is confirmed" email for a booking.
- * Called by the server right after a booking is created, and by the admin
- * "resend confirmation" route — never directly from a public browser request.
- */
+/** Booking confirmation email. Sent after a booking is created and by the admin "resend" route. */
 export async function sendBookingConfirmation(bookingId: string, siteUrl: string) {
   const { data: booking, error } = await supabaseAdmin
     .from("bookings")

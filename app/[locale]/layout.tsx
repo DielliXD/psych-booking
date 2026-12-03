@@ -22,7 +22,7 @@ export async function generateMetadata({ params: { locale } }: { params: { local
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  // Lets content use the full screen on notched phones (paired with safe-area padding)
+  // Full screen on notched phones (paired with safe-area padding).
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#F4F6F5" },
@@ -44,12 +44,10 @@ export default async function LocaleLayout({
   params: { locale: string };
 }) {
   if (!locales.includes(locale as (typeof locales)[number])) notFound();
-  // Lets every page under this layout render statically (next-intl)
   setRequestLocale(locale);
   const all = await getMessages();
-  // Only the namespaces that client components use are sent to the browser;
-  // server-rendered pages (home, about, services, FAQ, legal, dashboard)
-  // translate on the server and don't need theirs in the bundle.
+  // Only namespaces used by client components go to the browser;
+  // server-rendered pages translate on the server.
   const messages = Object.fromEntries(CLIENT_NAMESPACES.filter((ns) => ns in all).map((ns) => [ns, all[ns]]));
 
   return (

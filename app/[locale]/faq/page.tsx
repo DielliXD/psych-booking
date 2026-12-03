@@ -12,11 +12,10 @@ const QUESTION_KEYS = ["q1", "q2", "q3", "q4", "q5", "q6", "q7", "q8"] as const;
 export const generateMetadata = ({ params: { locale } }: LocaleParams) => pageMetadata(locale, { title: "nav.faq", description: "faqPage.lead" });
 
 export default async function FaqPage({ params: { locale } }: { params: { locale: string } }) {
-  // Static rendering with next-intl
   setRequestLocale(locale);
   const [t, prices] = await Promise.all([getTranslations("faqPage"), getPrices()]);
 
-  // The price answer uses the real prices from the admin, or says they're coming
+  // Uses the real prices from the admin, or says they're coming.
   const answer = (key: (typeof QUESTION_KEYS)[number]) => {
     if (key !== "q2") return t(`${key}a`);
     return prices.individual && prices.couples

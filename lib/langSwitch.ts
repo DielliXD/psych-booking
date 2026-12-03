@@ -2,14 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-// Hand-off for a language switch in progress.
-//
-// Switching locale makes Next.js re-create the [locale] layout — including
-// <body> and the Header — so React state and DOM attributes don't survive.
-// The switcher writes a short-lived note to sessionStorage right before it
-// navigates; the freshly mounted Header reads it on its very first render
-// to (a) keep the drawer open if the switch came from the drawer and
-// (b) hide the page text before the first paint, then fade it in.
+// Hand-off for a language switch. Changing locale re-creates the [locale] layout,
+// so state is lost. The switcher leaves a short note in sessionStorage; the new
+// Header reads it on first render to keep the drawer open and fade the page in.
 const KEY = "shprehu:lang-switch";
 const MAX_AGE_MS = 8000; // ignore stale notes (e.g. a tab closed mid-switch)
 
@@ -41,11 +36,7 @@ export function clearLanguageSwitch() {
 
 const noSubscribe = () => () => {};
 
-/**
- * The pending switch, available on the FIRST client render after a
- * client-side navigation. During server rendering / hydration it is null,
- * so there is never a hydration mismatch.
- */
+/** The pending switch on the first client render. Null during SSR and hydration, so no mismatch. */
 export function usePendingLanguageSwitch(): SwitchSource | null {
   return useSyncExternalStore(noSubscribe, readLanguageSwitch, () => null);
 }

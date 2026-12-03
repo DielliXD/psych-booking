@@ -1,10 +1,6 @@
-// Time zone helpers. Every booking time in this app is "clinic time" —
-// the zone the psychologist works in — no matter where the server runs
-// (Vercel runs in UTC) or where the patient's browser is.
-//
-// Dates travel around as plain strings: "YYYY-MM-DD" and "HH:mm".
-// They are only turned into real UTC instants (for the database) via
-// clinicTimeToUtc(), and back into clinic time via utcToClinic().
+// Every booking time is "clinic time", whatever zone the server or browser is in.
+// Dates move around as "YYYY-MM-DD" / "HH:mm" strings and become UTC only via
+// clinicTimeToUtc() / utcToClinic().
 
 export const CLINIC_TIMEZONE = process.env.NEXT_PUBLIC_CLINIC_TIMEZONE || "Europe/Belgrade";
 
@@ -75,11 +71,8 @@ export function dayOfWeek(date: string): number {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-// ── Display formatting ────────────────────────────────────────────────
-// Albanian names are spelled out here instead of relying on Intl: many
-// browsers and runtimes ship without "sq" locale data and silently fall
-// back to English ("Tue, Nov 3"). English uses Intl (en-GB), which every
-// engine has.
+// Albanian names are spelled out because many engines lack "sq" Intl data
+// and fall back to English. English uses Intl (en-GB).
 const SQ = {
   weekdays: ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"],
   weekdaysShort: ["Die", "Hën", "Mar", "Mër", "Enj", "Pre", "Sht"],
@@ -135,9 +128,8 @@ export function formatLongDate(date: string, locale: string): string {
 }
 
 /**
- * Format a stored UTC timestamp for display, always in clinic time.
- * dateStyle "full" → "e martë, 3 nëntor 2026, 14:00" / "Tuesday 3 November 2026 at 14:00";
- * otherwise → "3 nën 2026, 14:00" / "3 Nov 2026, 14:00". Time is added when timeStyle is set.
+ * A stored UTC timestamp in clinic time: "3 nën 2026, 14:00", or with dateStyle
+ * "full" "e martë, 3 nëntor 2026, 14:00". Time is added when timeStyle is set.
  */
 export function formatClinicDateTime(
   instant: string | Date,

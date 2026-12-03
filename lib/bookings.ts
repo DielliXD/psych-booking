@@ -11,10 +11,7 @@ export interface CreateBookingInput {
   locale: string;
 }
 
-// Booking creation goes through a server API route (not a direct client-side
-// Supabase insert) so the write can use the service role key server-side.
-// This lets us keep Row Level Security strict on the `bookings` and
-// `patients` tables — no public insert/select policies needed at all.
+// Goes through an API route so RLS on bookings and patients stays closed to the public.
 export async function createBooking(input: CreateBookingInput) {
   const res = await fetch("/api/bookings/create", {
     method: "POST",

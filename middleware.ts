@@ -8,6 +8,5 @@ export default createMiddleware({
 });
 
 export const config = {
-  // Match all paths except static files, API routes, admin, and Next internals
   matcher: ["/((?!api|admin|_next|_vercel|.*\\..*).*)"],
 };

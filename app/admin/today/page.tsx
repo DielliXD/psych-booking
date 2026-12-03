@@ -14,8 +14,7 @@ import {
   utcToClinic,
 } from "@/lib/timezone";
 
-// "Sot": the first page after login. What's on today, what's coming this
-// week, which message threads wait for a reply, and who booked recently.
+// First page after login: today, the next 7 days, unanswered messages, recent bookings.
 
 interface Patient {
   name: string;
@@ -63,7 +62,6 @@ export default function AdminTodayPage() {
     let cancelled = false;
     (async () => {
       const from = clinicTimeToUtc(today, "00:00").toISOString();
-      // Today plus the next 7 days.
       const to = clinicTimeToUtc(addDays(today, 8), "00:00").toISOString();
       const since = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
 

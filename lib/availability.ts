@@ -1,7 +1,4 @@
-// SERVER-SIDE ONLY — uses the service role key (via supabaseAdmin) so it can
-// see existing bookings, which are intentionally hidden from the public by RLS.
-// The browser asks for slots through /api/availability instead (see
-// lib/availabilityClient.ts).
+// Server only: uses the service role to see bookings, which RLS hides from the public.
 import { supabaseAdmin } from "./supabaseAdmin";
 import { addDays, clinicTimeToUtc, dayOfWeek, DATE_RE, todayInClinic } from "./timezone";
 
@@ -20,14 +17,13 @@ function toTimeSlots(startTime: string, endTime: string): string[] {
   // A slot is only offered if the full hour fits before the end time.
   while (h * 60 + m + 60 <= endH * 60 + endM) {
     slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-    h += 1; // one session per hour — adjust if session length differs
+    h += 1;
   }
   return slots;
 }
 
 function checkConfig() {
-  // Make missing .env.local values obvious in the terminal instead of
-  // silently showing "no available times".
+  // Otherwise missing env vars just look like "no available times".
   const missing = ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "NEXT_PUBLIC_PSYCHOLOGIST_ID"].filter(
     (name) => !process.env[name]
   );
@@ -35,13 +31,8 @@ function checkConfig() {
 }
 
 /**
- * Open slots ("HH:mm", clinic time) for a calendar date ("YYYY-MM-DD", clinic time):
- * 1. Outside the booking window → []
- * 2. Blocked day (availability_exceptions) → []
- * 3. Every weekly rule for that weekday is expanded into hourly slots
- * 4. Slots already taken by an active booking, or too soon, are removed
- *
- * `ignoreBookingId` lets a reschedule keep seeing its own current slot as free.
+ * Open slots ("HH:mm", clinic time) for a "YYYY-MM-DD" date.
+ * `ignoreBookingId` lets a reschedule see its own current slot as free.
  */
 export async function getAvailableSlots(
   date: string,
@@ -108,11 +99,7 @@ export async function isSlotAvailable(
   return slots.includes(time);
 }
 
-/**
- * Open slots for every day from `from` to `to` (inclusive, "YYYY-MM-DD", clinic
- * time) in 3 queries total instead of 3 per day. Used by the booking calendar
- * and the home page. Same rules as getAvailableSlots().
- */
+/** Open slots for every day from `from` to `to` (inclusive) in 3 queries total. */
 export async function getAvailabilityRange(
   from: string,
   to: string,

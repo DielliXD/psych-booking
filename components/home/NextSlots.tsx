@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Clock } from "lucide-react";
 import { dateParts } from "@/lib/timezone";
 
-// Real, live availability on the home page: the next few days that have open
-// times. Tapping a time opens the booking flow with that date and time
-// already chosen. Never shows invented slots — if nothing loads, it says so.
+// The next days with open times. Tapping a time opens booking with it pre-picked.
 interface Day {
   date: string;
   slots: string[];

@@ -6,9 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { dateParts, formatDateLabel, formatMonthRange } from "@/lib/timezone";
 
-// The week calendar + time grid used when booking and when rescheduling.
-// Shows a week at a time (the 14-day window = 2 pages), how many times each
-// day has free, and the chosen day's times split into morning / afternoon.
+// Week calendar and time grid, used when booking and when rescheduling.
 
 export interface Day {
   date: string;
@@ -17,12 +15,8 @@ export interface Day {
 
 const DAYS_PER_PAGE = 7;
 
-/**
- * Loads the whole booking window in one request. `token` (when rescheduling)
- * makes the booking's own current slot count as free.
- */
+/** Loads the whole booking window in one request. `token` keeps a rescheduled booking's slot free. */
 export function useAvailability(token?: string, initialDays?: Day[] | null) {
-  // initialDays: already loaded on the server (booking page) — no extra request
   const [days, setDays] = useState<Day[] | null>(initialDays ?? null);
   const [failed, setFailed] = useState(false);
 
@@ -76,7 +70,6 @@ export function SlotPicker({
   const selectedIndex = days && date ? days.findIndex((d) => d.date === date) : -1;
   const [page, setPage] = useState(0);
 
-  // Show the week that contains the selected day (e.g. pre-picked from the home page)
   useEffect(() => {
     if (selectedIndex >= 0) setPage(Math.floor(selectedIndex / DAYS_PER_PAGE));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the list (re)loads

@@ -160,11 +160,8 @@ export function buildCancellationEmail(locale: "en" | "sq", data: { name: string
   return { subject: t.subject, html };
 }
 
-// "You have a new message" emails. On purpose they never include the
-// message itself: therapy messages are health data, and an email passes
-// through the email provider (Resend, USA) and stays in inboxes, previews
-// and backups. The email only says there is a message; reading it happens
-// on the site, behind the private link.
+// "You have a new message" emails never include the message: it's health data,
+// and email passes through third parties and stays in inboxes.
 const newMessageCopy = {
   en: {
     subject: "New message about your session",

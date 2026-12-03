@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
-// Any unknown address under /sq or /en shows our own 404 page (with the
-// header, footer and language) instead of Next.js's plain default.
+// Unknown paths under /sq or /en get our own 404 instead of Next's default.
 export default function CatchAll() {
   notFound();
 }
