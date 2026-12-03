@@ -500,6 +500,39 @@
         "mismatch": "Email-i nuk përputhet me këtë klient.",
         "deleteFailed": "Klienti nuk u fshi. Provo përsëri."
       }
+    },
+    "schedule": {
+      "title": "Orari",
+      "error": "Orari nuk u ngarkua. Rifresko faqen.",
+      "weeklyTitle": "Orari javor",
+      "weeklyIntro": "Brenda këtyre orareve, klientët rezervojnë seanca që fillojnë çdo orë, deri 14 ditë përpara.",
+      "closed": "Pushim",
+      "add": "Shto orar",
+      "addFor": "Shto orar për {day}",
+      "from": "Nga",
+      "to": "Deri",
+      "save": "Ruaj",
+      "cancel": "Anulo",
+      "saving": "Po ruhet…",
+      "remove": "Hiq orarin {range}",
+      "slots": "{count, plural, one {# seancë} other {# seanca}}",
+      "errOrder": "Ora e mbarimit duhet të jetë pas fillimit.",
+      "errShort": "Orari duhet të jetë së paku një orë.",
+      "errOverlap": "Ky orar mbivendoset me një orar tjetër të kësaj dite.",
+      "failed": "Nuk u ruajt. Provo përsëri.",
+      "blockedTitle": "Ditët e bllokuara",
+      "blockedIntro": "Në këto ditë askush nuk mund të rezervojë, p.sh. pushime ose festa.",
+      "date": "Data",
+      "reason": "Arsyeja (opsionale)",
+      "reasonPlaceholder": "Pushime",
+      "block": "Blloko ditën",
+      "noBlocked": "Nuk ke ditë të bllokuara.",
+      "errDate": "Zgjidh një datë.",
+      "errPast": "Zgjidh sot ose një datë më vonë.",
+      "errDuplicate": "Kjo ditë është tashmë e bllokuar.",
+      "hasBookings": "Kujdes: këtë ditë ke {count, plural, one {# seancë} other {# seanca}}. Bllokimi nuk i anulon. Nëse duhet, anuloji te Rezervimet.",
+      "unblock": "Zhblloko {date}",
+      "past": "Ditët e kaluara ({count})"
     }
   }
 }
